@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Test output (screenshots, browser profiles)
+screenshots/
+test-output/
+tests/output/
+*.log
+
+# Packaged builds
+*.zip
+*.crx
+*.pem
+
+# Secrets (API keys exported from Settings)
+*keys*.txt
+*keys*.json
+.env
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
