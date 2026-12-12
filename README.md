@@ -109,3 +109,9 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Credits
 
 Cambodian place data comes from [Pumi](https://github.com/dwilkie/pumi). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for data and font licences.
+
+## License
+
+Released under the [MIT License](LICENSE).
+
+© 2026 AutoFill contributors
