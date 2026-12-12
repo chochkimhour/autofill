@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>AutoFill</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/autofill-rounded-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root{color-scheme:light;font-size:87.5%;
+    --brand:#1065e1;--brand-2:#0343b0;--brand-soft:#e8f0fd;--ok:#e4463e;--success:#16a34a;--warn:#7c3aed;--warn-soft:#f5f3ff;--err:#dc2626;
+    --bg:#f3f6fb;--card:#ffffff;--text:#0f172a;--muted:#526075;--line:#d9e1ea;--line-2:#eef2f6;
+    --dropdown-shadow:0 12px 32px rgba(15,23,42,.18),0 2px 6px rgba(15,23,42,.08);--field:#ffffff;--field-line:#bfcad8;--seg:#e7ecf3;--seg-on:#ffffff;--shadow:0 1px 2px rgba(15,23,42,.06),0 1px 1px rgba(15,23,42,.04)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+    --brand:#3b82f6;--brand-2:#2563eb;--brand-soft:#16305f;--ok:#ef5b52;--success:#22c55e;--warn:#a78bfa;--warn-soft:#241a3d;--err:#f87171;
+    --bg:#0b1120;--card:#151e2e;--text:#f1f5f9;--muted:#b4c0d0;--line:#2e3a4f;--line-2:#1e293b;
+    --field:#0f1726;--field-line:#4b5a71;--seg:#0d1524;--seg-on:#2b3a55;--shadow:0 1px 2px rgba(0,0,0,.35)}}
+  :root[data-theme="dark"]{color-scheme:dark;
+    --brand:#3b82f6;--brand-2:#2563eb;--brand-soft:#16305f;--ok:#ef5b52;--success:#22c55e;--warn:#a78bfa;--warn-soft:#241a3d;--err:#f87171;
+    --bg:#0b1120;--card:#151e2e;--text:#f1f5f9;--muted:#b4c0d0;--line:#2e3a4f;--line-2:#1e293b;
+    --field:#0f1726;--field-line:#4b5a71;--seg:#0d1524;--seg-on:#2b3a55;--shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  *{box-sizing:border-box}
+  body{font-family:"Kantumruy Pro",system-ui,"Segoe UI",sans-serif;height:100vh;margin:0;overflow:hidden;display:flex;flex-direction:column;font-size:.9375rem;line-height:1.45;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;white-space:nowrap}
+  .brand{min-width:0}
+  .brand .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  header{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(135deg,#1e7bf0 0%,#1065e1 40%,#0343b0 75%,#053c8d 100%);color:#fff}
+  header img{width:38px;height:38px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+  .brand h1{font-size:1.125rem;margin:0;font-weight:700;letter-spacing:.2px}
+  .brand .sub{font-size:.8125rem;opacity:.8}
+  .hdr-r{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .icon-btn{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:1.0625rem;transition:background .15s}
+  .icon-btn:hover{background:rgba(255,255,255,.28)}
+  .icon-btn.lang-btn{width:auto;padding:0 10px;font-size:.875rem;font-weight:600}
+
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 0}
+  main > .card.controls,.actions{flex:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+
+  .controls{padding:8px 10px;display:flex;gap:8px;align-items:center}
+  .controls > div:first-child{flex:none;display:flex;align-items:center;gap:8px}
+  .controls > div:first-child .lang{flex:1}
+  /* Data language: a dropdown. The box shows the chosen language; the list shows all three with a tick on the chosen one */
+  .langdd{position:relative;width:max-content}
+  /* the open list must sit above the status line and the table below */
+  .card.controls{position:relative;z-index:25}
+  .lb{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:.72rem;font-weight:700;letter-spacing:.02em;background:var(--brand);color:#fff}
+  .lb.kh{font-size:.95rem;font-weight:600}
+  .lt{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.25;text-align:left}
+  .lt b{font-weight:600;font-size:.875rem}
+  .lt small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .langsel{width:100%;display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;border:1px solid var(--field-line);background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+  .langsel:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--field-line))}
+  .langsel[aria-expanded="true"]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .langsel .chev{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .15s}
+  .langsel[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .lang{position:absolute;z-index:30;left:0;min-width:100%;width:max-content;top:calc(100% + 6px);display:flex;flex-direction:column;gap:2px;padding:5px;border-radius:12px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--dropdown-shadow);animation:ddin .12s ease-out}
+  .lang[hidden]{display:none}
+  @keyframes ddin{from{opacity:0;transform:translateY(-4px)}}
+  .lang button{display:flex;align-items:center;gap:10px;padding:7px 9px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;cursor:pointer;text-align:left}
+  .lang button .lb{background:var(--seg);color:var(--muted)}
+  .lang button:hover,.lang button.kb{background:color-mix(in srgb,var(--brand) 8%,transparent)}
+  .lang button.on{background:var(--brand-soft)}
+  .lang button.on .lb{background:var(--brand);color:#fff}
+  .lang button.on .lt b{color:var(--brand)}
+  .lang .tick{width:16px;height:16px;flex:none;color:var(--brand);visibility:hidden}
+  .lang button.on .tick{visibility:visible}
+  @media (prefers-reduced-motion:reduce){.lang{animation:none}.langsel .chev{transition:none}}
+  .switch{display:flex;align-items:center;gap:8px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap;padding-bottom:7px}
+  .switch input{appearance:none;width:32px;height:18px;border-radius:999px;background:var(--field-line);position:relative;margin:0;cursor:pointer;transition:background .15s}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+  .switch input:checked{background:var(--brand)}
+  .switch input:checked::after{transform:translateX(14px)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;padding:9px 16px;font-weight:600;transition:background .15s,transform .05s}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--brand);color:#fff}.btn-primary:hover:not(:disabled){background:var(--brand-2)}
+  /* Dark mode: deeper blue behind white button text (contrast 5:1); links keep the lighter blue */
+  :root[data-theme="dark"] .btn-primary:not(:disabled){background:#2563eb}:root[data-theme="dark"] .btn-primary:hover:not(:disabled){background:#1d4ed8}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-primary:not(:disabled){background:#2563eb}:root:not([data-theme="light"]) .btn-primary:hover:not(:disabled){background:#1d4ed8}}
+  .btn-ghost:disabled{color:var(--muted);opacity:1;border-color:var(--line)}
+  .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}.btn-ghost:hover:not(:disabled){background:var(--seg)}
+  #scan{flex:none;margin-inline-start:auto;padding:5px 10px}
+  /* version: small and quiet in the bottom bar */
+  .foot-r{display:flex;align-items:center;gap:10px}
+  .ver{font-size:.75rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .status-summary{display:flex;align-items:center;min-width:0;gap:5px}
+  .status-summary:has(.ai-pill[hidden]):has(#stats:empty){display:none}
+  #stats{display:contents}
+  .stat{font-size:.8125rem;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .stat b{color:var(--text);font-weight:600}
+  .stat.w{background:var(--warn-soft);border-color:transparent;color:var(--warn)} .stat.w b{color:var(--warn)}
+
+  #wrap{flex:1;min-height:0;overflow:auto;margin-top:10px}
+  table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap}
+  th{position:sticky;top:0;z-index:1;background:var(--card);text-align:left;font-weight:600;color:var(--muted);font-size:.8125rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding:9px 8px}
+  td{padding:5px 8px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover td,tbody tr:focus-within td{background:var(--seg)}
+  td.n{width:34px}
+  td.n span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;background:var(--brand-soft);color:var(--brand);border-radius:7px;font-size:.8125rem;font-weight:700}
+  tr.guess td{background:var(--warn-soft)}
+  tr.guess td.n span{background:var(--warn);color:#fff}
+  tr.skip td{opacity:.75}
+  [data-theme="dark"] tr.skip td{opacity:.8}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) tr.skip td{opacity:.8}}
+  .field-line{display:flex;align-items:baseline;gap:.5rem}
+  td.lbl .t{max-width:32ch;font-weight:600;line-height:1.65}
+  td.lbl .t,td.lbl .s{overflow:hidden;text-overflow:ellipsis}
+  tbody tr{cursor:default}
+  td.lbl .s{max-width:20ch;font-size:.8125rem;color:var(--muted)}
+  .field-line .lg{flex:none;margin-left:0}
+  .lg{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;font-size:.75rem;font-weight:700;line-height:16px;border:1px solid var(--line);background:var(--seg);color:var(--muted);cursor:pointer;vertical-align:1px}
+  .lg.kh{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+  .lg.man{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .req{color:var(--err);font-weight:800;font-size:1rem;line-height:1;margin-right:2px}
+  tr.isreq td.n span{box-shadow:inset 0 0 0 1.5px var(--err)}
+  /* Connection to the page: green = connected, red = not connected, grey = checking */
+  .conn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:.78rem;font-weight:600;white-space:nowrap;cursor:default}
+  .conn i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;flex:none}
+  .conn[data-state="ok"] i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.3)}
+  .conn[data-state="off"]{background:#fef2f2;color:#b91c1c;border-color:#fecaca;cursor:pointer}
+  .conn[data-state="off"] i{background:#dc2626;animation:khpulse 1.4s ease-in-out infinite}
+  @keyframes khpulse{50%{box-shadow:0 0 0 4px rgba(220,38,38,.25)}}
+  /* Connected: a green dot with a soft ripple. Just connected: the badge flashes green once. */
+  .conn[data-state="ok"] i{position:relative}
+  .conn[data-state="ok"] i::after{content:"";position:absolute;inset:0;border-radius:50%;background:#22c55e;animation:khripple 2s ease-out infinite}
+  @keyframes khripple{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(2.6);opacity:0}}
+  .conn.just-ok{animation:khconnected .9s ease-out}
+  @keyframes khconnected{0%{background:rgba(34,197,94,.55);transform:scale(1.06)}100%{background:rgba(255,255,255,.14);transform:scale(1)}}
+  .conn[data-state="wait"] i{animation:khblink 1s ease-in-out infinite}
+  @keyframes khblink{50%{opacity:.35}}
+  /* AI connected: the Gemini pill shimmers now and then, and the "connect AI" tips are hidden */
+  .ai-pill[data-state="on"]{position:relative;overflow:hidden}
+  .ai-pill[data-state="on"]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:khshine 3.5s ease-in-out 1s infinite;pointer-events:none}
+  @keyframes khshine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+  .ai-on .ai-tip{display:none}
+  @media (prefers-reduced-motion:reduce){.conn[data-state="off"] i,.conn[data-state="ok"] i::after,.conn[data-state="wait"] i,.conn.just-ok,.ai-pill[data-state="on"]::after{animation:none}}
+  #reloadApp.spin svg{animation:khspin .8s linear infinite}
+  @keyframes khspin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){#reloadApp.spin svg{animation:none}}
+  /* A field that could not be filled (or the site refused the value): red, like the outline on the page */
+  tr.fail td{background:color-mix(in srgb,var(--err) 9%,transparent);opacity:1}
+  tr.fail td:first-child{box-shadow:inset 3px 0 0 var(--err)}
+  tr.fail td.n span{background:var(--err);color:#fff;box-shadow:none}
+  tr.fail .v{border-color:var(--err);box-shadow:0 0 0 2px color-mix(in srgb,var(--err) 22%,transparent)}
+  tr.fail .s{color:var(--err);font-weight:600}
+  .stat.r{border-color:color-mix(in srgb,var(--err) 40%,var(--line));color:var(--err)}.stat.r b{color:var(--err)}
+  input.v,select{width:100%;padding:6px 8px;border:1px solid var(--field-line);border-radius:7px;background:var(--field);outline:none;transition:border-color .15s,box-shadow .15s}
+  input.v:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+  select.k{width:auto;min-width:9rem;field-sizing:content}
+  .v{min-width:12rem}
+  .choice-controls{display:flex;align-items:center;gap:4px}
+  .choice-controls .v{min-width:7rem}
+
+  #wrap:has(#emptyState:not([hidden])){display:flex;align-items:center;justify-content:center}
+  .empty{padding:28px 20px;text-align:center;color:var(--muted);max-width:420px}
+  .empty .art{width:52px;height:52px;margin:0 auto 12px;border-radius:14px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .empty .art svg{width:26px;height:26px}
+  .empty .ico{font-size:30px;margin-bottom:6px;opacity:.8}
+  .empty h3{margin:0 0 4px;color:var(--text);font-size:1rem;font-weight:600}
+  .empty p{margin:0;font-size:.875rem}
+  .empty .o{color:var(--warn);font-weight:600}
+
+  .actions{display:flex;align-items:center;gap:8px;padding:10px 0}
+  .actions .mode-slot{margin-inline-start:auto;flex:none}
+  .actions .scope .i{display:none}
+  .btn-primary:disabled{background:var(--seg);color:var(--muted);opacity:1;box-shadow:none}
+
+  footer{flex:none;display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8125rem;background:var(--card)}
+  footer a{color:var(--brand);text-decoration:none;cursor:pointer;font-weight:500}
+  footer a:hover{text-decoration:underline}
+  kbd{font-family:inherit;background:var(--seg);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.75rem;color:var(--text)}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--field-line);border-radius:10px;border:3px solid var(--card)}
+  /* All three statuses open API key settings. */
+  .status-summary{--status-height:max(26px,1.65rem);line-height:1.4}
+  .ai-pill{display:inline-flex;align-items:center;gap:6px;height:var(--status-height);padding:0 10px 0 4px;border-radius:999px;font-size:.78rem;font-weight:600;
+    line-height:inherit;white-space:nowrap;border:1px solid transparent;transition:box-shadow .15s,border-color .15s}
+  /* Four-point sparkle icon (drawn with a mask so it takes the pill's colours) */
+  .ai-pill::before{content:"";width:18px;height:18px;border-radius:50%;flex:none;
+    -webkit-mask:var(--spark) center/12px no-repeat,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:var(--spark) center/12px no-repeat exclude,linear-gradient(#000 0 0)}
+  .ai-pill{--spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5z'/%3E%3C/svg%3E")}
+  .ai-pill[data-state="on"]{color:#fff;background:linear-gradient(110deg,#3b6fe8 0%,#6b4fd8 55%,#b04fc4 100%);box-shadow:0 1px 6px rgba(107,79,216,.35)}
+  .ai-pill[data-state="on"]:hover{box-shadow:0 2px 10px rgba(107,79,216,.5);filter:brightness(1.06)}
+  .ai-pill:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .ai-pill[data-state="on"]::before{background:#fff}
+  .ai-pill[data-state="none"],.ai-pill[data-state="off"]{color:var(--muted);background:var(--card);border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer}
+  .ai-pill[data-state="none"]::before,.ai-pill[data-state="off"]::before{background:color-mix(in srgb,var(--muted) 70%,transparent)}
+  .ai-pill[data-state="none"]:hover,.ai-pill[data-state="off"]:hover{color:var(--brand);border-color:var(--brand);border-style:solid}
+  .ai-pill[data-state="none"]:hover::before,.ai-pill[data-state="off"]:hover::before{background:var(--brand)}
+  .status-summary #stats{display:inline-flex;align-items:center;height:var(--status-height);min-width:0;padding:0 7px;overflow-x:auto;scrollbar-width:none;
+    border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  .status-summary #stats:empty{display:none}
+  .status-summary .stat{display:inline;height:auto;padding:0;border:0;background:none;font-size:.78rem;white-space:nowrap}
+  .status-summary .stat + .stat::before{content:"·";margin:0 .32em;color:var(--muted);font-weight:400}
+  .stat-short{display:none}
+  .status-summary .stat.w,.status-summary .stat.r{background:none}
+  .status-summary .ai-pill{flex:none}
+  .ai-pill[hidden]{display:none}
+  .btn.loading{position:relative;color:transparent !important}
+  .btn.loading::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+  .btn-ghost.loading::after{border-color:var(--text);border-right-color:transparent}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* Settings view */
+  #settings{flex:1;min-height:0;overflow:auto;padding:0 16px 4px;scrollbar-gutter:stable;scroll-padding-top:56px}
+  #settings[hidden],main[hidden]{display:none}
+  .set-head{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;background:var(--bg)}
+  .set-head h2{flex:none;font-size:1.0625rem;margin:0;font-weight:700}
+  .sec{padding:14px;margin-bottom:12px}
+  .sec h3{margin:0 0 2px;font-size:1rem;font-weight:600}
+  .sec .hint{margin:0 0 10px;color:var(--muted);font-size:.875rem}
+  .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .row input[type=text],.row input[type=password]{flex:1;padding:7px 9px;border:1px solid var(--field-line);border-radius:8px;background:var(--field);outline:none;font-family:ui-monospace,Consolas,monospace;font-size:.875rem}
+  .row input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+  /* API key list: one tidy card row per key */
+  #keyList{display:grid;grid-template-columns:24px minmax(0,1fr) auto 28px;gap:10px 8px;margin-bottom:10px;padding:5px}
+  .krow{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;border-radius:10px;
+    transition:background .15s,box-shadow .15s}
+  .krow:hover{background:color-mix(in srgb,var(--brand) 5%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 5%,transparent)}
+  .krow:has(.ks.active){background:color-mix(in srgb,var(--brand) 8%,transparent);box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 8%,transparent)}
+  .krow .kn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--seg);font-size:.72rem;font-weight:700;color:var(--muted)}
+  .krow:has(.ks.active) .kn{background:var(--brand);color:#fff}
+  .krow input{box-sizing:border-box;width:100%;min-width:0;height:32px;padding:3px 10px 3px 30px;border:1px solid var(--field-line);border-radius:8px;outline:none;
+    font-family:ui-monospace,Consolas,monospace;font-size:.82rem;color:var(--text);
+    background:var(--field) no-repeat 9px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='7.5' cy='15.5' r='4.5'/%3E%3Cpath d='m10.7 12.3 9.8-9.8M17 6l3 3M14.5 8.5l2 2'/%3E%3C/svg%3E");
+    transition:border-color .15s,box-shadow .15s}
+  .krow input[type=password]{letter-spacing:.08em;font-size:.75rem}
+  .krow input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .krow .ks{box-sizing:border-box;min-width:0;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;font-weight:600}
+  .krow .ks:not(:empty){display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent)}
+  .krow .ks:not(:empty)::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+  .ks.testing::before{animation:kpulse 1s ease-in-out infinite}
+  .ks.ok{color:var(--success)}.ks.limit,.ks.busy,.ks.slow,.ks.testing{color:#d97706}.ks.invalid,.ks.other{color:var(--err)}.ks.active{color:var(--brand)}
+  .krow .kdel{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font-size:1.05rem;line-height:1;opacity:.6}
+  .krow:hover .kdel,.krow .kdel:focus-visible{opacity:1}
+  .krow .kdel:hover{color:var(--err);background:color-mix(in srgb,var(--err) 10%,transparent)}
+  /* Smooth add / remove */
+  .krow.enter{animation:krowIn .22s ease-out}
+  .krow.leave{animation:krowOut .18s ease-in forwards;pointer-events:none}
+  @keyframes krowIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes krowOut{to{opacity:0;transform:translateX(12px)}}
+  @keyframes kpulse{50%{opacity:.3}}
+  @media (prefers-reduced-motion:reduce){.krow.enter,.krow.leave,.ks.testing::before{animation:none}}
+  .row[hidden]{display:none}
+  .key-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+  .key-actions .field-help{flex:1 1 32ch}
+  .field-help{margin:0;color:var(--muted);font-size:.875rem;line-height:1.65}
+  .model-field{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin:14px 0;padding-top:12px;border-top:1px solid var(--line)}
+  .model-field label{font-size:.9375rem;font-weight:600;line-height:1.6}
+  .model-field select{min-height:34px}
+  .model-field .row{margin:0}
+  .wel h3{margin:0 0 10px;font-size:1.05rem}.wel ol{margin:0 0 10px;padding-left:20px;line-height:1.55}.wel li{margin-bottom:4px}
+  .wel-ai{margin:0 0 14px;padding:8px 10px;border-radius:8px;background:var(--brand-soft);font-size:.85rem}
+  .ai-tip{display:block;margin-top:8px;font-size:.82rem;color:var(--muted)}
+  .ai-tip a{color:var(--brand);cursor:pointer;font-weight:600}
+  .ai-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 16px;padding-top:10px;border-top:1px solid var(--line)}
+  .ai-footer .privacy{flex:1 1 28ch;margin:0}
+  .ai-footer .row{margin:0;flex-wrap:wrap}
+  @media (max-width:459px){
+    .key-actions{align-items:flex-start;flex-direction:column}
+    .key-actions .field-help{flex:auto}
+    .ai-footer .privacy{flex-basis:100%}
+  }
+  .row input[type=text]{min-width:0}
+  .btn-sm{padding:6px 12px;font-size:.875rem}
+  .btn-danger{background:transparent;border:1px solid var(--err);color:var(--err)}.btn-danger:hover{background:color-mix(in srgb,var(--err) 10%,transparent)}
+  #setMsg{font-size:.875rem;min-height:18px;margin:4px 0 0}
+  #setMsg.ok{color:var(--ok)}#setMsg.err{color:var(--err)}
+  .sec a{color:var(--brand);cursor:pointer}
+  .privacy{font-size:.8125rem;color:var(--muted);margin-top:6px}
+  /* Toast notifications: simple card, small colored icon, no side stripe or progress bar */
+  body{position:relative}
+  .notice-anchor{position:relative;flex:none;height:0;z-index:5}
+  #settings[hidden] + .notice-anchor{display:none}
+  #settings + .notice-anchor{margin-inline:10px}
+  .notice-list{position:absolute;right:6px;bottom:6px;width:max-content;max-width:min(32rem,calc(100% - 12px));max-height:30vh;overflow:auto;border-radius:8px;box-shadow:0 3px 12px rgba(15,23,42,.18)}
+  .notice-list:empty{display:none}
+  .notice-list .toast{width:100%;max-width:100%;align-items:center;padding:5px 6px 5px 9px;box-shadow:none}
+  .notice-list .toast .tb{flex:1;white-space:normal;line-height:1.45}
+  .notice-list .tt,.notice-list .td{display:inline}
+  .notice-list .td,.notice-list .ta{margin-inline-start:.45em}
+  .toast{--tc:var(--brand);flex:none;box-sizing:border-box;display:flex;gap:6px;align-items:flex-start;width:fit-content;max-width:min(100%,360px);padding:6px 6px 6px 8px;border-radius:8px;
+    background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 16px rgba(15,23,42,.10);animation:tin .18s ease-out}
+  .toast.success{--tc:var(--success)}.toast.error{--tc:var(--err)}.toast.warn{--tc:#d97706}
+  .toast.out{animation:tout .15s ease-in forwards}
+  @keyframes tin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes tout{to{opacity:0;transform:translateY(-4px)}}
+  .toast .ti{flex:none;width:17px;height:17px;margin-top:1px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff}
+  .toast .ti svg{width:12px;height:12px}
+  .toast.load .ti{background:none;border:2px solid var(--line);border-top-color:var(--tc);width:16px;height:16px;margin:3px 2px 0;animation:spin .7s linear infinite}
+  .toast .tb{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+  .toast .tt{font-weight:600;font-size:.8125rem;line-height:1.5}
+  .toast .td{font-size:.78125rem;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+  .toast .ta{margin-top:6px;padding:3px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--tc);font-family:inherit;font-weight:600;font-size:.8125rem;cursor:pointer}
+  .toast .ta:hover{background:var(--seg)}
+  .toast .tx{flex:none;border:0;background:transparent;color:var(--muted);font-size:1rem;line-height:1;width:22px;height:22px;border-radius:6px;padding:0;cursor:pointer}
+  .toast .tx:hover{background:var(--seg);color:var(--text)}
+  /* Confirm dialog */
+  .overlay{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);animation:fade .15s}
+  .overlay[hidden]{display:none}
+  @keyframes fade{from{opacity:0}}
+  .dlg{width:min(340px,calc(100% - 24px));background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px 20px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:tin .2s cubic-bezier(.2,.9,.3,1.2)}
+  .dlg .di{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--brand-soft)}
+  .dlg.danger .di{background:color-mix(in srgb,var(--err) 14%,transparent)}
+  .dlg h3{margin:0 0 6px;font-size:1.0625rem;font-weight:700}
+  .dlg p{margin:0 0 16px;color:var(--muted);font-size:.875rem}
+  .dlg .db{display:flex;gap:8px}.dlg .db .btn{flex:1}
+  .btn-dangerfill{background:var(--err);color:#fff}.btn-dangerfill:hover{filter:brightness(.92)}
+  /* Responsive: narrow or short popup (browser zoom, small screens) */
+  @media (max-width:519px){
+    header .sub,footer > span{display:none}
+    .switch{padding:0}
+    .actions .btn{padding:8px 10px;min-width:0}
+  }
+  /* Narrower windows show the connection status as a dot. */
+  @media (max-width:639px){
+    .conn span{display:none}
+    .conn{padding:0 9px}
+  }
+  /* Narrow windows: each table row becomes a small card, so nothing scrolls sideways
+       [1] field name · its note
+           [type ▾] [value ........]                                                   */
+  @media (max-width:639px){
+    #wrap table,#wrap tbody,#wrap tr,#wrap td{display:block}
+    #wrap table{white-space:normal}
+    #wrap thead{display:none}
+    #wrap tbody tr{display:grid;grid-template-columns:30px minmax(0,2fr) minmax(0,3fr);grid-template-areas:"n lbl lbl" "n kind val";
+      gap:4px 6px;padding:7px 8px;border-bottom:1px solid var(--line-2);align-items:center}
+    #wrap tbody tr:last-child{border-bottom:0}
+    #wrap td{padding:0;border:0;background:none}
+    #wrap td.n{grid-area:n;width:auto;align-self:start;padding-top:2px}
+    #wrap td.lbl{grid-area:lbl;min-width:0}
+    #wrap td:nth-child(3){grid-area:kind;min-width:0}
+    #wrap td:nth-child(4){grid-area:val;min-width:0}
+    #wrap td:nth-child(3) select,#wrap td:nth-child(4) .v{width:100%;min-width:0;max-width:none}
+    #wrap td.lbl .t{max-width:none}
+    #wrap td.lbl .s{max-width:none}
+    /* row colours (red, purple, skipped) now go on the whole card */
+    #wrap tr.fail{background:color-mix(in srgb,var(--err) 9%,transparent);box-shadow:inset 3px 0 0 var(--err)}
+    #wrap tr.guess{background:var(--warn-soft)}
+    #wrap tr.fail td:first-child{box-shadow:none}
+    .stepbar{padding:6px 10px;margin-bottom:8px;font-size:.8125rem;gap:6px}
+    .stepbar .sb-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stepbar .sb-warn{font-size:.75rem}
+  }
+  @media (max-width:850px){
+    .langsel{padding:5px 7px;gap:6px}
+  }
+  .controls.compact-spacing{gap:5px;padding-inline:7px}
+  .controls.compact-spacing .langsel{gap:4px;padding-inline:5px}
+  .controls.compact-spacing #scan{gap:4px;padding-inline:7px}
+  .controls.compact-counts .stat-full,.controls.icon-scan #scan span,.controls.icon-language .langsel .lt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .controls.compact-counts .stat-short{display:inline}
+  .controls.icon-scan #scan{width:36px;padding:0}
+  .controls.short-language .langsel small{display:none}
+  .controls.icon-ai .ai-pill{width:24px;justify-content:center;padding:0;font-size:0;gap:0}
+  @media (max-width:459px){
+    .langsel .chev{width:12px}
+    .controls{column-gap:5px;padding-inline:6px}
+    .status-summary{gap:3px}
+    .status-summary .ai-pill{gap:3px;padding-inline:3px 5px}
+  }
+  @media (max-width:389px){
+    .controls .stat + .stat::before{margin:0 .18em}
+  }
+  /* Very narrow: smaller header buttons, no app name (the logo stays) */
+  @media (max-width:419px){
+    header{gap:6px;padding-inline:10px}
+    .brand{display:none}
+    .hdr-r{gap:4px}
+    .hdr-r .icon-btn{width:30px;height:30px}
+  }
+
+  @media (max-height:499px){
+    .controls{padding:8px;gap:6px 10px}
+    header{padding:8px 14px}
+    footer{padding:6px 14px}
+  }
+  .btn-sm{white-space:nowrap}
+  .addkey[hidden]{display:none}
+
+  /* ===== Design system: one consistent set of buttons (sizes, colors, states) ===== */
+  .btn{min-height:36px;padding:0 16px;border-radius:8px;border:1px solid transparent;font-size:.875rem;font-weight:600;line-height:1.2;gap:7px;
+       transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .05s}
+  .btn .i{width:16px;height:16px;flex:none}
+  .btn-sm{min-height:30px;padding:0 12px;font-size:.8125rem;border-radius:7px}.btn-sm .i{width:14px;height:14px}
+  .btn:focus-visible,.icon-btn:focus-visible,.lang button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  /* Primary: the one main action */
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 1px 2px rgba(16,101,225,.25)}
+  .btn-primary:hover:not(:disabled){background:var(--brand-2);border-color:var(--brand-2)}
+  /* Secondary (outline) */
+  .btn-ghost{background:var(--card);border-color:var(--field-line);color:var(--text)}
+  .btn-ghost:hover:not(:disabled){background:var(--seg);border-color:var(--muted)}
+  /* Danger outline: actions that remove data (Clear form, Reset) */
+  .btn-danger{background:var(--card);border-color:color-mix(in srgb,var(--err) 55%,var(--card));color:var(--err)}
+  .btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--err) 9%,var(--card));border-color:var(--err)}
+  /* Danger fill: confirm a removal in a dialog */
+  .btn-dangerfill{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 1px 2px rgba(220,38,38,.25)}
+  .btn-dangerfill:hover:not(:disabled){background:#b91c1c;border-color:#b91c1c;filter:none}
+  /* Dark mode: keep the deep red behind white text (the lighter --err red is only for text and outlines) */
+  :root[data-theme="dark"] .btn-dangerfill:not(:disabled){background:#dc2626;border-color:#dc2626}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-dangerfill:not(:disabled){background:#dc2626;border-color:#dc2626}}
+  /* Disabled: neutral for every variant */
+  .btn:disabled,.btn-primary:disabled,.btn-ghost:disabled,.btn-danger:disabled{background:var(--seg);border-color:var(--line);color:var(--muted);box-shadow:none;opacity:1;cursor:not-allowed}
+  /* Header icon buttons */
+  .icon-btn{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+  .icon-btn:hover{background:rgba(255,255,255,.24)}
+  .icon-btn .i{width:17px;height:17px}
+  .icon-btn.lang-btn{font-size:.8125rem;letter-spacing:.02em;padding:0 11px}
+  /* Confirm dialog: icon, left-aligned text, buttons on the right */
+  .dlg{width:min(380px,calc(100% - 32px));text-align:left;padding:20px;border-radius:14px}
+  .dlg .dh{display:flex;gap:12px;align-items:flex-start}
+  .dlg .di{flex:none;width:40px;height:40px;margin:0;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .dlg .di .i{width:20px;height:20px}
+  .dlg.danger .di{background:color-mix(in srgb,var(--err) 13%,var(--card));color:var(--err)}
+  .dlg h3{margin:2px 0 4px;font-size:1rem;font-weight:700}
+  .dlg p{margin:0 0 18px;font-size:.875rem;line-height:1.55}
+  .dlg .db{display:flex;gap:8px;justify-content:flex-end}.dlg .db .btn{flex:none;min-width:92px}
+  /* Settings back button + section titles */
+  .set-head h2{font-size:1.0625rem}
+  .sec h3{font-size:.9375rem}
+  /* Fill scope switch: All fields / Required only */
+  .scope{display:flex;background:var(--seg);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;min-height:36px;flex:none}
+  .scope button{border:0;background:transparent;border-radius:6px;padding:0 11px;font-size:.8125rem;font-weight:500;color:var(--muted);transition:all .15s}
+  .scope button:hover{color:var(--text)}
+  .scope button.on{background:var(--seg-on);color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.16),0 0 0 1px rgba(15,23,42,.06)}
+  .scope .star{color:var(--err);font-weight:700;margin-left:2px}
+  .scope button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  /* Rows that will not be filled in "Required only" mode */
+  tr.out td{opacity:.45}
+  tr.out:hover td{opacity:.8}
+  .key-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;margin-bottom:6px}
+  .keytools{display:flex;gap:4px;align-items:center}
+  @media (max-width:419px){
+    #settings{padding-inline:10px}
+    .keytools .btn{width:30px;padding:0}
+    .keytools .btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  /* Show / Hide keys */
+  #showKey.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+  #keyList input.reveal{animation:keyfade .25s ease-out}
+  @keyframes keyfade{from{opacity:.2;letter-spacing:.12em}to{opacity:1;letter-spacing:normal}}
+  @media (prefers-reduced-motion:reduce){#keyList input.reveal{animation:none}}
+
+  /* ===== Feedback for every action: press, working, done, and gentle entrances ===== */
+  .btn,.icon-btn,.lang button,.scope button,.lg,.kdel{transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .08s ease}
+  .btn:active:not(:disabled){transform:scale(.97)}
+  .icon-btn:active,.kdel:active,.lg:active{transform:scale(.9)}
+  .lang button:active,.scope button:active{transform:scale(.96)}
+  /* working: the label fades and a spinner shows (also for outline buttons) */
+  .btn.loading .i{opacity:0}
+  #scan.loading{color:#fff !important;opacity:1}
+  #scan.loading .i{display:none}
+  #scan.loading::after{position:static;order:-1;flex:none;width:16px;height:16px}
+  @media (prefers-reduced-motion:reduce){#scan.loading::after{animation:none}}
+  .btn-ghost.loading::after,.btn-danger.loading::after{border-color:var(--muted);border-right-color:transparent}
+  /* done: a short green tick on the button that was used */
+  .btn.done,.btn.done:hover{transition:none;background:var(--success) !important;border-color:var(--success) !important;color:#fff !important;box-shadow:none}
+  .btn.done .i{animation:popin .3s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes popin{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+  /* selected tab / switch option pops slightly */
+  .lang button.on,.scope button.on{animation:tabpop .2s ease-out}
+  @keyframes tabpop{from{transform:scale(.94)}to{transform:none}}
+  /* theme icon turns when it changes */
+  #themeBtn .i{animation:turn .4s ease-out}
+  @keyframes turn{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+  /* table rows slide in after a scan; changed values flash */
+  tbody.enter tr:nth-child(-n+6){animation:rowin .14s ease-out both;animation-delay:calc(var(--i,0) * 12ms)}
+  @keyframes rowin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .v.changed{animation:flash 1s ease-out}
+  @keyframes flash{0%{background:color-mix(in srgb,var(--brand) 22%,var(--field));border-color:var(--brand)}100%{background:var(--field)}}
+  /* settings page and main page slide in */
+  #settings.enter,main.enter{animation:pagein .22s ease-out}
+  @keyframes pagein{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+  /* new key rows and the start screen */
+  .krow{animation:rowin .2s ease-out}
+  #emptyState:not([hidden]) .art{animation:popin .4s cubic-bezier(.2,.9,.3,1.4)}
+  /* Confirmation dialogs grow in gently; lists scroll smoothly */
+  .overlay:not([hidden]) .dlg{animation:dlgin .2s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes dlgin{from{opacity:0;transform:scale(.94) translateY(6px)}to{opacity:1;transform:none}}
+  #wrap,#settings{scroll-behavior:smooth}
+  .overlay:not([hidden]){animation:fade .15s ease-out}
+  @media (prefers-reduced-motion:reduce){
+    .btn.done .i,.lang button.on,.scope button.on,#themeBtn .i,tbody.enter tr,.v.changed,#settings.enter,main.enter,.krow,#emptyState .art,.overlay,.overlay .dlg{animation:none !important}
+    .btn:active:not(:disabled),.icon-btn:active,.kdel:active,.lg:active,.lang button:active,.scope button:active{transform:none}
+  }
+  /* Live step bar */
+  .stepbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:var(--brand-soft);color:var(--brand);font-size:.875rem;font-weight:600;animation:rowin .25s ease-out}
+  .stepbar[hidden],.mode-slot [hidden]{display:none}
+  #fillMode button:disabled{cursor:default}
+  #fillMode button:disabled:not(.on){opacity:.55}
+  @media (max-width:799px){
+    .actions{gap:5px}
+    .actions .btn{padding-inline:9px}
+    .actions .scope button{padding-inline:7px}
+  }
+  @media (max-width:739px){
+    :root[data-ui="en"] .actions #regen{flex:0 0 34px;padding:0;justify-content:center}
+    :root[data-ui="en"] .actions #regen span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  @media (max-width:679px){
+    .actions :is(#clearForm,#regen){flex:0 0 34px;padding:0;justify-content:center}
+    .actions :is(#clearForm,#regen) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  @media (max-width:519px){
+    .actions .scope button{display:grid;place-items:center;min-width:26px;padding-inline:4px}
+    .actions .scope .i{display:block;width:14px;height:14px}
+    .actions .scope button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  @media (max-width:359px){
+    .actions #fill{flex:0 0 34px;padding:0;justify-content:center}
+    .actions #fill span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  }
+  .stepbar .i{width:16px;height:16px;flex:none}
+  .stepbar .sb-dots{display:inline-flex;gap:4px;margin-left:auto;flex:none}
+  /* One row: the step text gives way first, then the status sign (both end in …); icon, button and dots keep their size */
+  .stepbar .sb-text{flex:1 1 9em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stepbar .sb-status[hidden],.stepbar .sb-next[hidden],.stepbar .sb-dots:empty{display:none}     /* hidden must win over display:inline-flex */
+  .stepbar{flex-wrap:nowrap}
+  .stepbar:has(.sb-warn:not([hidden])){flex-wrap:wrap}     /* only the 'table is from another step' warning takes its own line */
+  .stepbar .sb-status b{min-width:0}
+  @media(max-width:560px){
+    .stepbar:has(.sb-status:not([hidden])) .sb-dots{display:none}
+    .stepbar .sb-dots{gap:2px}
+    .stepbar .sb-dots i{max-width:12px}
+  }
+  /* Status sign: busy (blue, pulsing), done (green), needs you (amber), stopped (grey) */
+  .stepbar .sb-status{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;padding:3px 10px;border-radius:999px;font-size:.8125rem;
+    background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+  .stepbar .sb-status b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stepbar .sb-status i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .stepbar .sb-status[data-tone=work] i{animation:sbpulse 1s ease-in-out infinite}
+  .stepbar .sb-status:not([data-tone=work]) i{display:none}     /* the ✓ / ! / ■ in the text says it when not busy */
+  .stepbar .sb-status[data-tone=ok]{background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--success)}
+  .stepbar .sb-status[data-tone=warn]{background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309}
+  .stepbar .sb-status[data-tone=stop]{background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+  [data-theme="dark"] .stepbar .sb-status[data-tone=warn]{color:#fbbf24}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stepbar .sb-status[data-tone=warn]{color:#fbbf24}}
+  @keyframes sbpulse{50%{opacity:.25}}
+  /* One-click Next step, shown when this step is filled and the form has another step */
+  .stepbar .sb-next{flex:none;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-size:.8125rem;font-weight:700;color:#fff;
+    background:var(--success);cursor:pointer;white-space:nowrap}
+  .stepbar .sb-next:hover:not(:disabled){filter:brightness(1.08)}
+  .stepbar .sb-next:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .stepbar .sb-next:disabled{opacity:.6;cursor:default}
+  @media (prefers-reduced-motion:reduce){
+    #wrap,#settings{scroll-behavior:auto}
+    .stepbar,.stepbar .sb-status[data-tone=work] i{animation:none}
+  }
+  .stepbar .sb-dots i{width:18px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--brand) 25%,transparent)}
+  .stepbar .sb-dots i.done{background:color-mix(in srgb,var(--brand) 60%,transparent)}
+  .stepbar .sb-dots i.on{background:var(--brand)}
+  .stepbar .sb-warn{flex-basis:100%;color:#b45309;font-weight:500;font-size:.8125rem}
+  [data-theme="dark"] .stepbar .sb-warn{color:#fbbf24}
+</style>
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+  <header>
+    <img src="icons/autofill-rounded-128.png" alt="">
+    <div class="brand"><h1>AutoFill</h1><div class="sub" data-i18n="sub">Smart test form filler · Khmer / English</div></div>
+    <div class="hdr-r">
+      <button class="conn" id="conn" type="button" data-state="wait" aria-live="polite" data-i18n-title="connWaitTitle"><i aria-hidden="true"></i><span data-i18n="connWait">Checking…</span></button>
+      <button class="icon-btn" id="reloadApp" type="button" data-i18n-title="reloadTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+      <button class="icon-btn lang-btn" id="uiLangBtn" type="button" data-i18n-title="uiLangTitle">ខ្មែរ</button>
+      <button class="icon-btn" id="themeBtn" type="button" data-i18n-title="themeTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="icon-btn" id="openSettings" type="button" data-i18n-title="settings"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Live: which step of a multi-step form is on screen now (hidden on one-step forms) -->
+    <div class="stepbar" id="stepBar" hidden aria-live="polite">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span class="sb-text"></span><span class="sb-status" id="runStatus" hidden role="status"><i aria-hidden="true"></i><b></b></span><button type="button" class="sb-next" id="statusNext" hidden data-i18n="stNextBtn" data-i18n-title="stNextBtnTitle">Next step →</button><span class="sb-dots" aria-hidden="true"></span>
+      <span class="sb-warn" hidden></span>
+    </div>
+    <div class="card controls">
+      <div>
+        <div hidden id="dataLangLabel" data-i18n="dataLang">Data language</div>
+        <div class="langdd">
+          <button class="langsel" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="dataLangLabel langBtn"><span class="lb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m4 0c-1 5-4 9-9 12m2-9c1 3 3 5 6 7m1 6 4.5-11L22 21m-7.5-4h6"/></svg></span><span class="lt"><b>Auto</b><small>Each field's language</small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="lang" id="langMenu" role="listbox" aria-labelledby="dataLangLabel" hidden>
+          <button data-l="mix" class="on" role="option" aria-selected="true" type="button" data-i18n-title="autoTitle"><span class="lb" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m4 0c-1 5-4 9-9 12m2-9c1 3 3 5 6 7m1 6 4.5-11L22 21m-7.5-4h6"/></svg></span><span class="lt"><b data-i18n="auto">Auto</b><small data-i18n="autoSub">Each field's language</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button data-l="kh" role="option" aria-selected="false" type="button" data-i18n-title="forceKh"><span class="lb kh" aria-hidden="true">ក</span><span class="lt"><b>ខ្មែរ</b><small data-i18n="khSub">All Khmer</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+          <button data-l="en" role="option" aria-selected="false" type="button" data-i18n-title="forceEn"><span class="lb" aria-hidden="true">EN</span><span class="lt"><b data-i18n="english">English</b><small data-i18n="enSub">All Latin</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button>
+        </div>
+        </div>
+      </div>
+      <div class="status-summary"><button type="button" class="ai-pill" id="aiPill" aria-controls="settings" hidden>Gemini AI</button><span id="stats"></span></div>
+      <button class="btn btn-primary" id="scan" type="button" data-i18n-title="scan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span data-i18n="scan">Scan this page</span></button>
+    </div>
+
+    <div class="card" id="wrap">
+      <div class="empty" id="emptyState">
+        <div class="art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3 id="emptyTitle" aria-live="polite" data-i18n="readyTitle">Ready to scan</h3>
+        <p data-i18n-html="readyText">Pick a language and click <b>Scan</b>. Point at a row to see its field on the page.<br><span class="o">Purple rows</span> are unsure guesses. Check those first.</p>
+      </div>
+      <table id="t" hidden><thead><tr><th>#</th><th data-i18n="thField">Field</th><th data-i18n="thKind">Detected as</th><th data-i18n="thValue">Value to fill</th></tr></thead><tbody></tbody></table>
+    </div>
+
+    <div class="notice-anchor"><div id="toasts" class="notice-list" aria-live="polite"></div></div>
+    <div class="actions">
+      <button class="btn btn-danger" id="clearForm" type="button" disabled data-i18n-title="clearFormTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span data-i18n="clearForm">Clear form</span></button>
+      <div class="mode-slot">
+        <div class="scope" id="fillMode" role="group" aria-labelledby="fillModeLabel">
+          <button type="button" data-mode="step" class="on" aria-pressed="true" disabled data-i18n-title="fillModeTitle"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l3 3 5-6M16 12h4"/></svg><span data-i18n="stepByStep">Step by step</span></button>
+          <button type="button" data-mode="auto" aria-pressed="false" disabled data-i18n-title="allStepsHint"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-4m-5 8 2 2 3-4m-5 8 2 2 3-4m4-10h7m-7 6h7m-7 6h7"/></svg><span data-i18n="allSteps">All steps</span></button>
+        </div>
+        <span hidden id="fillModeLabel" data-i18n="fillModeLabel">Fill mode</span>
+        <button type="button" class="btn btn-ghost" id="stopSteps" hidden data-i18n="wizardStop">Stop</button>
+      </div>
+      <div class="scope" id="fillScope" role="group" data-i18n-title="scopeTitle">
+        <button type="button" data-s="all" class="on" data-i18n-title="scopeAllTitle"><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h14"/></svg><span data-i18n="scopeAll">All fields</span></button>
+        <button type="button" data-s="req" data-i18n-title="scopeReqTitle"><span data-i18n="scopeReq">Required</span> <b class="star" aria-hidden="true">*</b></button>
+      </div>
+      <button class="btn btn-ghost" id="regen" type="button" disabled data-i18n-title="newDataTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span>New data</span></button>
+      <button class="btn btn-primary btn-fill" id="fill" type="button" disabled data-i18n-title="fillTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="fill">Fill form</span></button>
+    </div>
+  </main>
+
+  <div id="settings" hidden>
+    <div class="set-head">
+      <button class="btn btn-ghost btn-sm" id="closeSettings" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg><span data-i18n="backShort">Back</span></button>
+      <h2 data-i18n="settings">Settings</h2>
+    </div>
+
+    <div class="card sec">
+      <h3><span data-i18n="aiTitle">Gemini AI data</span></h3>
+      <p class="hint" data-i18n-html="aiHint">Generate fictional test data with Google Gemini. <a id="getKey">Get an API key →</a></p>
+      <label class="switch" style="padding:0 0 10px"><input type="checkbox" id="useAI"> <span data-i18n="useAI">Use Gemini to generate data</span></label>
+      <div class="label key-heading">
+        <span><span id="apiKeysLabel" data-i18n="apiKeys">API keys</span> <span id="keyCount" style="font-weight:500;text-transform:none;letter-spacing:0"></span></span>
+        <span class="keytools"><button class="btn btn-ghost btn-sm" id="importKeys" type="button" data-i18n-title="importTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span data-i18n="importKeys">Import</span></button><button class="btn btn-ghost btn-sm" id="exportKeys" type="button" data-i18n-title="exportTitle"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span data-i18n="exportKeys">Export</span></button><button class="btn btn-ghost btn-sm" id="showKey" type="button" data-i18n-title="showKeys"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show</span></button><input type="file" id="keyFile" accept=".txt,.json,.csv,text/plain,application/json" hidden></span>
+      </div>
+      <div id="keyList"></div>
+      <div class="key-actions">
+        <button class="btn btn-ghost btn-sm addkey" id="addKey" type="button" aria-describedby="keysHint"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="addKeyShort">Add API key</span></button>
+        <p class="field-help" id="keysHint" data-i18n="keysHint">Add up to 10 API keys. If one fails, AutoFill tries the next.</p>
+      </div>
+      <div class="model-field">
+        <label id="modelLabel" for="model" data-i18n="model">Model</label>
+        <select id="model" aria-describedby="modelHint">
+          <option value="gemini-3.5-flash-lite" data-i18n="mLite">gemini-3.5-flash-lite</option>
+          <option value="gemini-3.8-flash" data-i18n="mFlash">gemini-3.8-flash</option>
+          <option value="gemini-3.6-flash" data-i18n="mFlash36">gemini-3.6-flash</option>
+          <option value="custom" data-i18n="mCustom">Other model…</option>
+        </select>
+        <div class="row" id="customRow" hidden><input type="text" id="modelCustom" placeholder="gemini-…" aria-labelledby="modelLabel" aria-describedby="modelHint" spellcheck="false"></div>
+        <p class="field-help" id="modelHint" data-i18n="modelHint">Choose a model your API key can use, then click Test.</p>
+      </div>
+      <div class="ai-footer">
+        <p class="privacy" data-i18n="aiPrivacy">Gemini receives field details, available choices and recent test values during generation. Generation and connection tests use your API key.</p>
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" id="testKey" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg><span data-i18n="test">Test</span></button>
+          <button class="btn btn-primary btn-sm" id="saveAI" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8"/></svg><span data-i18n="save">Save</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h3><span data-i18n="historyTitle">Used values</span></h3>
+      <p class="hint" data-i18n="historyHint">AutoFill remembers recent values to reduce repeated suggestions.</p>
+      <div class="row" style="justify-content:space-between;margin:0">
+        <span id="historyCount" style="color:var(--muted)"></span>
+        <button class="btn btn-danger btn-sm" id="clearHistory" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span data-i18n="clearHistory">Clear</span></button>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h3 data-i18n="reportTitle">Test runs</h3>
+      <p class="hint" data-i18n="reportHint">Export the latest 50 runs as Markdown (.md) with a summary and a step log for each run.</p>
+      <div class="row" style="justify-content:space-between;margin:0">
+        <span class="hint" id="reportCount" aria-live="polite"></span>
+        <button class="btn btn-ghost btn-sm" id="exportRuns" type="button" disabled><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M12 3v12m-5-5 5 5 5-5"/></svg><span data-i18n="exportRuns">Export report</span></button>
+      </div>
+    </div>
+    <div class="card sec">
+      <h3><span data-i18n="helpTitle">Help with a website</span></h3>
+      <p class="hint" data-i18n="helpHint">If something does not work on a website, copy its details and send them to the developer.</p>
+      <div class="row" style="justify-content:flex-end;margin:0"><button class="btn btn-ghost btn-sm" id="copyPage" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="copyPage">Copy page details</span></button></div>
+    </div>
+
+    <div class="card sec">
+      <h3><span data-i18n="resetTitle">Reset</span></h3>
+      <p class="hint" data-i18n="resetHint">Remove the API key, settings and history, and go back to default settings.</p>
+      <div class="row" style="justify-content:flex-end;margin:0"><button class="btn btn-danger btn-sm" id="resetAll" type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg><span data-i18n="resetAll">Reset all</span></button></div>
+    </div>
+  </div>
+
+  <div class="notice-anchor"><div id="settingsToasts" class="notice-list" aria-live="polite"></div></div>
+  <footer>
+    <span><span data-i18n="quick">Quick fill:</span> <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd> <span data-i18n="khmer">Khmer</span> · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> <span data-i18n="english">English</span></span>
+    <div class="foot-r"><span class="ver" id="ver"></span><a id="guideLink" href="guide.html" target="_blank" data-i18n="guide">User guide →</a></div>
+  </footer>
+  <div class="overlay" id="dialog" hidden role="dialog" aria-modal="true">
+    <div class="dlg"><div class="dh"><div class="di"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></div><div><h3></h3><p></p></div></div>
+      <div class="db"><button class="btn btn-ghost" type="button" data-act="no"></button><button class="btn btn-primary" type="button" data-act="yes"></button></div></div>
+  </div>
+  <div class="overlay" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welTitle">
+    <div class="dlg wel"><h3 id="welTitle" data-i18n="welTitle">Welcome to AutoFill 👋</h3>
+      <ol><li data-i18n-html="welStep1"></li><li data-i18n-html="welStep2"></li><li data-i18n-html="welStep3"></li></ol>
+      <p class="wel-ai" data-i18n-html="welAi"></p>
+      <div class="db"><button class="btn btn-ghost" type="button" id="welAiBtn" data-i18n="welAiBtn">Set up AI</button><button class="btn btn-primary" type="button" id="welOk" data-i18n="welOk">Got it</button></div></div>
+  </div>
+  <script src="places.js"></script>
+  <script src="gen.js"></script>
+  <script src="ai.js"></script>
+  <script src="reports.js"></script>
+  <script src="popup.js"></script>
+</body></html>

@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "incognito": "split",
+  "name": "AutoFill",
+  "short_name": "AutoFill",
+  "version": "4.3.6",
+  "description": "Review and fill web forms with Khmer or English test data. Choose dropdown options and optionally generate suggestions with Gemini.",
+  "author": "AutoFill",
+  "icons": {
+    "16": "icons/autofill-rounded-16.png",
+    "32": "icons/autofill-rounded-32.png",
+    "48": "icons/autofill-rounded-48.png",
+    "128": "icons/autofill-rounded-128.png"
+  },
+  "action": {
+    "default_title": "AutoFill",
+    "default_icon": {
+      "16": "icons/autofill-rounded-16.png",
+      "32": "icons/autofill-rounded-32.png",
+      "48": "icons/autofill-rounded-48.png",
+      "128": "icons/autofill-rounded-128.png"
+    }
+  },
+  "options_page": "guide.html",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "fill-kh": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Quick fill with Khmer data"
+    },
+    "fill-en": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Quick fill with English data"
+    }
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ]
+}

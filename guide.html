@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoFill – User Guide</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/autofill-rounded-32.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* Guide theme colours */
+  :root{color-scheme:light;--primary:#1065e1;--secondary:#e4463e;--purple:#7c3aed;--amber:#d97706;
+    --bg:#f5f8fd;--card:#ffffff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--code:#f1f5f9;--tip:#fdecea;--warn:#fffbeb}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--primary:#60a5fa;--secondary:#f87171;--purple:#a78bfa;--amber:#fbbf24;
+    --bg:#0b1120;--card:#151e2e;--text:#f1f5f9;--muted:#b4c0d0;--line:#3a475d;--code:#1e293b;--tip:#3a1414;--warn:#3a2a0b}}
+  :root[data-theme="dark"]{color-scheme:dark;--primary:#60a5fa;--secondary:#f87171;--purple:#a78bfa;--amber:#fbbf24;
+    --bg:#0b1120;--card:#151e2e;--text:#f1f5f9;--muted:#b4c0d0;--line:#3a475d;--code:#1e293b;--tip:#3a1414;--warn:#3a2a0b}
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:72px}
+  html[data-ui="kh"] [data-lang="en"], html:not([data-ui="kh"]) [data-lang="kh"]{display:none !important}
+  body{margin:0;font-size:15px;font-family:"Kantumruy Pro",system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;color:var(--text);background:var(--bg);line-height:1.6}
+  a{color:var(--primary)}
+
+  .hero{background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.14),transparent 40%),linear-gradient(135deg,#1e7bf0 0%,#1065e1 40%,#0343b0 75%,#053c8d 100%);color:#fff;padding:28px 0}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px}
+  .hero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+  .hero img{width:80px;height:80px;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.2))}
+  .hero h1{margin:0;font-size:24px;line-height:1.2}
+  .hero p{margin:4px 0 0;opacity:.9}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:12px;font-size:11px;margin-top:8px}
+  .hero-btns{display:flex;gap:6px}
+  .hero-btns button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 14px "Kantumruy Pro",system-ui,sans-serif;cursor:pointer}
+  .hero-btns button:hover{background:rgba(255,255,255,.3)}
+  .hero-btns button{display:inline-flex;align-items:center;justify-content:center;min-height:32px}
+  .hero-btns .i{width:16px;height:16px;display:block}
+
+  nav{background:color-mix(in srgb,var(--card) 88%,transparent);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1;backdrop-filter:saturate(1.4) blur(8px);box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{flex:none;padding:6px 14px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:14px;font-weight:500;line-height:1.5;border:1px solid transparent;transition:background .15s,color .15s,border-color .15s}
+  nav a:hover{color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
+  nav a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+  nav a.on{color:var(--primary);font-weight:600;background:color-mix(in srgb,var(--primary) 12%,transparent);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+  @media (prefers-reduced-motion:reduce){nav a{transition:none}}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin:20px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  h2{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:.1px}
+  h3{font-size:14px;font-weight:600;margin:18px 0 6px}
+  ol.steps{counter-reset:s;list-style:none;padding:0}
+  ol.steps li{counter-increment:s;position:relative;padding:6px 0 10px 42px}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:28px;height:28px;border-radius:50%;background:#1065e1;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+  table{width:100%;border:1px solid var(--line);border-radius:10px;border-collapse:separate;border-spacing:0;overflow:hidden;font-size:13px;margin-top:10px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  th{background:var(--bg);font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+  code,kbd{background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12.5px}
+  .tip{border-left:4px solid var(--secondary);background:var(--tip);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .warn{border-left:4px solid var(--amber);background:var(--warn);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .warn ul{margin:0;padding-left:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:var(--primary);transform:translateY(-1px)}
+  .card b{display:block;margin-bottom:2px}
+  .purple{color:var(--purple)}
+  .note{color:var(--muted);font-size:12px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 16px 40px}
+  footer span{display:block}
+  @media (max-width:600px){section{padding:16px}.hero{padding:18px 0}.hero .wrap{grid-template-columns:auto minmax(0,1fr);gap:10px 14px}.hero img{width:56px;height:56px}.hero-btns{grid-column:2}.hero h1{font-size:20px}table{font-size:12px}
+    /* small screens: long words (codes, versions, chrome://…) wrap so the page never scrolls sideways */
+    th,td{overflow-wrap:anywhere;padding:7px 8px}
+    td:first-child{min-width:4.5em}
+    code,kbd{overflow-wrap:anywhere}}
+  html,body{overflow-x:clip}
+</style>
+<script src="theme.js"></script>
+<script src="i18n.js"></script></head>
+<body>
+<div class="hero"><div class="wrap">
+  <img src="icons/autofill-full.png" alt="">
+  <div>
+    <h1>AutoFill</h1>
+    <p data-lang="en">Fill forms with realistic Khmer and English test data</p>
+    <p data-lang="kh">បំពេញទម្រង់បែបបទដោយទិន្នន័យសាកល្បងជាភាសាខ្មែរ និងអង់គ្លេស ដែលមើលទៅដូចពិត</p>
+    <span class="badge" id="ver">Version</span>
+  </div>
+  <div class="hero-btns">
+    <button id="uiLangBtn" type="button">ខ្មែរ</button>
+    <button id="themeBtn" type="button" aria-label="Theme"></button>
+  </div>
+</div></div>
+
+<nav>
+  <div class="wrap" data-lang="en">
+    <a href="#en-install">Install</a><a href="#en-start">Quick start</a><a href="#en-table">Review table</a><a href="#en-ai">Gemini AI</a>
+    <a href="#en-features">Features</a><a href="#en-fields">Supported fields</a><a href="#en-tips">Tips</a><a href="#en-limits">Limitations</a>
+    <a href="#en-custom">Customize</a><a href="#en-privacy">Privacy</a>
+  </div>
+  <div class="wrap" data-lang="kh">
+    <a href="#kh-install">ការដំឡើង</a><a href="#kh-start">របៀបប្រើ</a><a href="#kh-table">តារាងពិនិត្យ</a><a href="#kh-ai">Gemini AI</a>
+    <a href="#kh-features">មុខងារ</a><a href="#kh-fields">ប្រអប់ដែលស្គាល់</a><a href="#kh-tips">គន្លឹះ</a><a href="#kh-limits">ដែនកំណត់</a>
+    <a href="#kh-custom">ការកែសម្រួល</a><a href="#kh-privacy">ឯកជនភាព</a>
+  </div>
+</nav>
+
+<!-- ============================ ENGLISH ============================ -->
+<div class="wrap" data-lang="en">
+
+<section>
+  <h2>What is AutoFill?</h2>
+  <p>AutoFill fills web forms with <b>fake but realistic</b> Khmer and English test data: names, gender, dates, ID numbers, phone numbers, addresses, dropdowns and even test photos or PDFs.
+  Open AutoFill to review the values before clicking <b>Fill form</b>, or use a keyboard shortcut for quick fill. You submit the form yourself.</p>
+</section>
+
+<section id="en-install">
+  <h2>Installation</h2>
+  <ol class="steps">
+    <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>, <code>brave://extensions</code>).</li>
+    <li>Turn on <b>Developer mode</b> (switch at the top-right).</li>
+    <li>Click <b>Load unpacked</b> and choose the folder that contains <code>manifest.json</code>.</li>
+    <li>Click the puzzle icon in the toolbar and <b>pin</b> AutoFill.</li>
+  </ol>
+  <div class="tip">After an update, click ↻ on the AutoFill extension card. Close the old AutoFill window, reopen it on your form tab and scan again. The footer shows the running version next to <b>Guide</b>.</div>
+</section>
+
+<section id="en-start">
+  <h2>Quick start</h2>
+  <p>The first time you open AutoFill, a short welcome box shows these steps. For the best test data, click <b>Set up AI</b> there and connect <a href="#en-ai">Gemini AI</a> once.</p>
+  <ol class="steps">
+    <li>Open the page with the form you want to test, then click the AutoFill icon. The AutoFill window opens centred over the page, at the size you last gave it. Click the icon again on the same tab to bring that window back. <b>Another tab or website?</b> You don't need to close AutoFill: click the AutoFill icon on that tab, or switch to it and click ↻ in AutoFill. The same window moves there and scans the new page. The first time, the browser asks whether AutoFill may work on websites: click <b>Allow</b> once (or use the AutoFill icon on that tab). At the top, a green <b>Page connected</b> means AutoFill can use the web page; a red <b>Page not connected</b> means it cannot. This is about the page, not Gemini AI (see <a href="#en-tips">Tips</a>).</li>
+    <li>Click the current language choice in the review toolbar and choose <b>Auto</b> (each field gets the language it asks for), <b>ក ខ្មែរ</b> (Khmer script) or <b>EN English</b> (Latin letters). The picker updates to show your choice.</li>
+    <li>Click <b>Scan this page</b>. Every field AutoFill found appears in the table with a suggested value.</li>
+    <li>Check the table. Change a value or a field type if needed (see <a href="#en-table">Review table</a>).</li>
+    <li>Choose <b>All fields</b> or <b>Required *</b> next to the Fill button, then click <b>Fill form</b>.</li>
+    <li>Check the form on the page, then submit it yourself. Fields that could not be filled are outlined in <b style="color:#dc2626">red</b> on the page and shown as <b style="color:#dc2626">red rows</b> in the table; the table scrolls to the first one.</li>
+  </ol>
+  <div class="tip"><b>Interface language and theme:</b> the buttons at the top of the AutoFill window switch the interface between <b>ខ្មែរ</b> and <b>EN</b> and between light and dark mode. AutoFill starts in Khmer with the light theme. The interface language does not change the data language.</div>
+  <h3>Window header and status</h3>
+  <table>
+    <tr><th>What you see</th><th>Meaning</th></tr>
+    <tr><td><b style="color:#16a34a">●</b> Page connected / <b style="color:#dc2626">●</b> Page not connected</td><td>Whether AutoFill can reach the web page right now (not about Gemini AI) (checked every second). When it is red, click it to see what to do; clicking also tries again.</td></tr>
+    <tr><td>↻ Refresh (in the header)</td><td>Reads the page again and rebuilds the table in the same window, for example after the page changed. Values you edited for the same form are kept. The web page itself is not reloaded. If the header shows <b>Page not connected</b> (for example after the extension was reloaded), ↻ asks Chrome once for access to that site and reconnects; click <b>Allow</b>.</td></tr>
+    <tr><td>Step bar</td><td>On multi-step forms: <b>Step 2 of 4 · step name</b>, with one dot per step.</td></tr>
+    <tr><td>Gemini AI / AI off / No AI</td><td>Next to the language picker, with the field counters: who makes new data. <b>Gemini AI</b> when Gemini is on; otherwise AutoFill makes the data itself, without AI (point at the label to see this). Click the status in any state to open the API key section in Settings.</td></tr>
+  </table>
+  <h3>Buttons</h3>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td>Scan this page</td><td>Finds the fields on the page and suggests a value for each one.</td></tr>
+    <tr><td>All fields / Required *</td><td><b>All fields</b> fills every empty field. <b>Required *</b> fills only fields marked with a red *. Rows that will be skipped are dimmed. Your choice is remembered.</td></tr>
+    <tr><td>New data</td><td>Makes a new test person and new values for every row, also for fields that already had a value on the page (they are replaced when you click Fill form). A message says how many fields got new data. With Gemini on it is called <b>New AI data</b>.</td></tr>
+    <tr><td>Fill form</td><td>Writes the values from the table into the page.</td></tr>
+    <tr><td style="color:#dc2626">Clear form</td><td>Available when there is an editable value to remove. Confirm to clear values in the open dialog or, if there is no dialog, on the page. Attachments are kept.</td></tr>
+  </table>
+  <p>AutoFill remembers up to 1,000 distinct values per tracked field type, such as full names, email addresses, phone numbers and IDs. The history includes local and Gemini suggestions, even before you fill the form. AutoFill keeps the local suggestions if Gemini repeats a tracked value. Dropdown choices and other fields with limited values may repeat sooner.</p>
+  <h3>Keyboard shortcuts</h3>
+  <table>
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td>Quick fill all empty fields with Khmer data, without the review table</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>Quick fill all empty fields with English data, without the review table</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>In the AutoFill window: Fill form</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>In the AutoFill window: Scan this page</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close Settings</td></tr>
+  </table>
+  <p class="note">Fields whose label asks for Khmer or Latin still get that language. If a page cannot be filled, the AutoFill icon shows an orange “!” for a few seconds. Change the keys in your browser’s extension shortcut settings.</p>
+</section>
+
+<section id="en-table">
+  <h2>Review table</h2>
+  <p>On a contact, registration or survey page with several forms, click a field in the form you want, then scan. AutoFill uses standard HTML autocomplete hints and labels to identify fields. On multi-step forms it can read the current step from an accessible progress list.</p>
+  <ul>
+    <li><b>Field</b> shows the field’s name. A red <b style="color:#dc2626">*</b> means required. Point at a row to see that field highlighted on the page.</li>
+    <li><b>Type</b> is what AutoFill thinks the field is (Full name, Gender, Date…). Change it if it is wrong and the value updates.</li>
+    <li><b>Value</b> is what will be filled. You can type over it or pick another option.</li>
+    <li><span class="purple"><b>Purple rows</b></span> are fields AutoFill is not sure about. Please check them.</li>
+    <li><b style="color:#dc2626">Red rows</b> are fields that could not be filled, or whose value the website did not accept. Point at the row to see what to do; fix it on the page, or change the value and click <b>Fill form</b> again.</li>
+    <li>Rows showing <b>— Skip —</b> already have a value on the page, so AutoFill leaves them alone.</li>
+    <li>An empty list with one <b>Add</b> button (Add, Add row, New item, បន្ថែម…): in both <b>Step by step</b> and <b>All steps</b>, AutoFill clicks it, fills the form that opens (pop-up or inline), saves it and checks that one row shows. Lists that already have a row are skipped.</li>
+    <li>The <b>KH</b> / <b>EN</b> tag shows a field’s data language. Click it to switch that one field.</li>
+    <li>For a custom dropdown, click <b>Load options</b> to read its real choices and pick one. <b>After …</b> means the choices appear only after the field above is chosen (for example, district after province). AutoFill fills those in order.</li>
+    <li>In a <b>narrow window</b>, each field appears as a card with its name above its type and value. If a step or status message is shortened, widen the window to read more.</li>
+    <li>In <b>Step by step</b> and <b>All steps</b>, AutoFill selects dropdown options as soon as they are available, even when the review window is in front. For example, after selecting a province, it waits for that province’s districts to load.</li>
+    <li>The test photo always matches the applicant’s name and gender automatically, in both fill modes and keyboard quick fill. To use the other photo for one field, choose <b>Test photo · Female</b> or <b>Test photo · Male</b> in its row. Matching uses the applicant’s gender when available, including a gender reviewed on an earlier step, and otherwise uses the generated profile.</li>
+    <li>To replace an existing portrait, change <b>Keep current photo</b> to the desired test photo in the photo row, then click Fill. Choose <b>All fields</b> for an optional photo. The two bundled portraits have a white background and a “TEST” mark. For a document field, <b>Test PDF</b> attaches a one-page test document. You can also attach your own file (up to 10 MB, kept in memory only); it replaces a file already in the box.</li>
+    <li>Scan lists a photo row for supported upload buttons, including those that create a file input when opened. If the row is missing, use <b>Settings → Help with a website → Copy page details</b>. If the website asks you to crop or confirm the photo after filling, finish there and scan again.</li>
+  </ul>
+</section>
+
+<section id="en-ai">
+  <h2>Gemini AI (optional)</h2>
+  <p>AutoFill makes its own test data without the internet. If you want, Google Gemini can make the data instead. <b>Recommended:</b> set it up once for smarter, more realistic data. Until you do, AutoFill shows a short reminder after your first few fills.</p>
+  <ol class="steps">
+    <li>Get an API key from <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.</li>
+    <li>In AutoFill, open <b>Settings</b> (gear icon), paste your API key and choose a model. Click <b>Test</b>, turn on <b>Use Gemini for new data</b> and click <b>Save</b>.</li>
+    <li>Use <b>Add API key</b> to add up to 10 API keys. If one stops working, the next one is used.</li>
+    <li>Have many API keys? Click <b>Import</b> to read them from a .txt or .json file (one API key per line), or paste several API keys into one box. <b>Export</b> saves your API keys to a text file. Keep that file private.</li>
+    <li>Scan, or click <b>New AI data</b>. If Gemini fails, AutoFill shows its own data instead.</li>
+  </ol>
+  <div class="warn"><ul>
+    <li>Gemini sees field names, section headings, placeholders, the page title and step name, options and recent test values, and, when a value is refused, the site's error message for that field. Requests use your API key.</li>
+    <li>Each value follows its field name: a receipt number gets a receipt number, “issued by” gets an office, a placeholder example sets the format. This works on any website.</li>
+    <li>Your API keys are saved only in this browser.</li>
+  </ul></div>
+  <h3>Settings</h3>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td>Used values → Clear</td><td>AutoFill forgets the values it already used, so they may appear again.</td></tr>
+    <tr><td style="color:#dc2626">Reset → Reset all</td><td>Deletes your API keys, settings and history. This can’t be undone.</td></tr>
+  </table>
+</section>
+
+<section id="en-features">
+  <h2>Features</h2>
+  <div class="grid">
+    <div class="card"><b>Review before filling</b>See and edit every value first. AutoFill never submits.</div>
+    <div class="card"><b>One consistent person</b>The name matches the gender, title, email and age. Father, mother and spouse names make sense.</div>
+    <div class="card"><b>Real Cambodian addresses</b>Every province, district and commune of Cambodia, with real villages. All parts always belong together, in English and Khmer.</div>
+    <div class="card"><b>Government forms</b>Ministry, department, issuing office, vehicle type, plate number, land title, plot, land area, civil servant ID, family book and birth certificate numbers get fitting values. A placeholder example such as REC-2023-0001 sets the format.</div>
+    <div class="card"><b>Fixes problems by itself</b>If the site rejects a value, that field gets a new value and is filled again. With Gemini on, AutoFill shows Gemini the site's error message so it can work out a value the site accepts. In All steps, empty or invalid required fields are refilled once before Next, and a "Saved successfully" pop-up with only an OK button is closed. Errors, questions and consent are always left for you.</div>
+    <div class="card"><b>Sensible dates</b>Birth dates for birth fields, future dates for expiry, recent dates for issue and application dates.</div>
+    <div class="card"><b>All or required only</b>Fill every field, or only those marked *.</div>
+    <div class="card"><b>Test attachments</b>Attach a test photo or PDF to upload fields.</div>
+    <div class="card"><b>Smart field detection</b>Reads Khmer and English labels, field names and rules.</div>
+    <div class="card"><b>Works on any website</b>Native fields, custom dropdowns and pop-up calendars, in English or Khmer.</div>
+    <div class="card"><b>Khmer / English, light / dark</b>Switch the interface with one click.</div>
+    <div class="card"><b>Clear status</b>Connected or not, which step you are on, whether AI is on, and red rows for fields that failed.</div>
+    <div class="card"><b>Any screen size</b>The window fits small laptops and full-screen browsers, remembers its size, and rearranges itself when narrow.</div>
+    <div class="card"><b>Follows the field’s name</b>Phone numbers with real Cambodian prefixes, licence and registration numbers, and placeholder examples such as REC-2023-0001.</div>
+    <div class="card"><b>Fits the form’s subject</b>The form title and section headings decide what a reason, message or description says: studies on a scholarship form, a check-up on a hospital form.</div>
+    <div class="card"><b>Pop-up forms</b>With the AutoFill window open, click Add, Create or +, or let AutoFill open the form. AutoFill fills the new form’s empty fields and keeps what you already typed. Review the values before submitting.</div>
+    <div class="card"><b>Scans by itself</b>Opens on a form and scans it. New fields, including upload boxes, are added to the table within about a second, on any website, and your edits are kept.</div>
+    <div class="card"><b>Web components and sliders</b>Fields inside web components and slider controls are found and filled.</div>
+  </div>
+</section>
+
+<section id="en-fields">
+  <h2>Supported fields</h2>
+  <table>
+    <tr><th>Type</th><th>Recognized from labels like</th><th>Example value</th></tr>
+    <tr><td>Full name</td><td>name, full name, ឈ្មោះ, គោត្តនាម និងនាម, surname and given name</td><td>ទេព វីរៈ · Tep Virak</td></tr>
+    <tr><td>First / Last name</td><td>first, given, នាមខ្លួន · last, surname, គោត្តនាម, នាមត្រកូល</td><td>វីរៈ · Tep</td></tr>
+    <tr><td>Other person’s name</td><td>father, mother, spouse, ឪពុក, ម្តាយ, ប្តី, ប្រពន្ធ</td><td>Father: ទេព ដារ៉ា (same surname)</td></tr>
+    <tr><td>Gender, title</td><td>gender, sex, ភេទ · Mr / Ms, លោក / លោកស្រី</td><td>Matches the name: ប្រុស · Male</td></tr>
+    <tr><td>Date</td><td>birth, dob, កំណើត · expiry, ផុតកំណត់ · date, ថ្ងៃ, កាលបរិច្ឆេទ</td><td>1990-05-07 · a future date · a recent date</td></tr>
+    <tr><td>Issue date</td><td>issue date, ថ្ងៃចេញ, receipt date</td><td>ID cards: within the last 9 years</td></tr>
+    <tr><td>Age</td><td>age, អាយុ</td><td>Generated applicants are 20–50 years old on the day of generation. Age matches the birth date.</td></tr>
+    <tr><td>School / bank / hospital</td><td>school, university, bank, hospital, clinic · សាលា, សាកលវិទ្យាល័យ, ធនាគារ, មន្ទីរពេទ្យ</td><td>ACLEDA Bank · វិទ្យាល័យព្រះស៊ីសុវត្ថិ (not “Co., Ltd.”)</td></tr>
+    <tr><td>Counts</td><td>Number of …, How many …, ចំនួន…</td><td>a number, not a code</td></tr>
+    <tr><td>Animal / plant names</td><td>a name column under an animal or plant heading (Wildlife list, Plant list, បញ្ជីឧបសម្ព័ន្ធសត្វព្រៃ) · scientific name · ឈ្មោះវិទ្យាសាស្ត្រ</td><td>ក្រៀល · Sarus crane · Antigone antigone (one species per row)</td></tr>
+    <tr><td>Map coordinates</td><td>lat, long, latitude, longitude, GPS, coordinates · a read-only or locked box with a <b>pick on map</b> button (AutoFill opens the map pop-up, enters the point or clicks the map, and confirms)</td><td>11.596493, 104.925474 (near the person’s province)</td></tr>
+    <tr><td>Phone · Email</td><td>phone, mobile, ទូរស័ព្ទ · email, អ៊ីមែល</td><td>012 345 678 or 097 1234 567 (right length for the prefix, no leading 0 next to +855, placeholder spacing kept) · virak.tep24@example.com</td></tr>
+    <tr><td>National ID · Passport</td><td>national id, អត្តសញ្ញាណ · passport, លិខិតឆ្លងដែន</td><td>123456789 · N1234567</td></tr>
+    <tr><td>Licence / Reg. no.</td><td>business licence, អាជ្ញាប័ណ្ណ · registration, ចុះបញ្ជី · permit no., លិខិតអនុញ្ញាត · TIN, VAT, ពន្ធ</td><td>BL-2024-001234 · 00051234 · PER-2024-0412 · K001-901234567</td></tr>
+    <tr><td>Code with an example</td><td>a text box whose placeholder shows an example, e.g. REC-2023-0001 or “e.g. Truck”</td><td>REC-2025-4821 (same shape, new digits) · Truck</td></tr>
+    <tr><td>Province → District → Commune → Village</td><td>ខេត្ត, រាជធានី, ស្រុក, ខណ្ឌ, ឃុំ, សង្កាត់, ភូមិ</td><td>ខណ្ឌសែនសុខ · សង្កាត់ភ្នំពេញថ្មី</td></tr>
+    <tr><td>Address · Street · House no.</td><td>address, អាសយដ្ឋាន, ផ្លូវ, ផ្ទះ</td><td>ផ្ទះលេខ៤៤៦ ផ្លូវលេខ៣៨៣ …</td></tr>
+    <tr><td>Company · Job · Nationality</td><td>company, ក្រុមហ៊ុន · position, មុខរបរ · សញ្ជាតិ</td><td>Teacher · ខ្មែរ</td></tr>
+    <tr><td>Long text</td><td>description, note, reason, ពិពណ៌នា, មូលហេតុ</td><td>One or two sample sentences</td></tr>
+    <tr><td>Attachment</td><td>file upload fields (photo, document)</td><td>Test photo (PNG/JPG/WebP) · Test PDF</td></tr>
+    <tr><td>Dropdown · Radio · Checkbox</td><td>native and custom lists, radio groups, checkboxes</td><td>The matching option; “agree” boxes are ticked</td></tr>
+  </table>
+</section>
+
+<section id="en-tips">
+  <h2>Tips</h2>
+  <ul>
+    <li>The fill-mode buttons in the bottom controls start at <b>Step by step</b>. In narrow windows, some bottom controls use icons. Hover over an icon to see what it does. To advance automatically, choose <b>All steps</b> and click <b>Fill all steps</b>. AutoFill fills each step, chooses a recognized Next or Continue button and stops at review. The review step is a step titled Review, Summary or Confirmation, or the last step with Submit or Finish but no Next. AutoFill does not fill it, apart from ticking the information-accuracy declaration. If it pauses, check the current step. You can continue manually or start again from that step. Click <b>Stop</b> to end the run at once.</li>
+    <li><b>Status sign</b> (in the step bar): blue while AutoFill works, green when done (<b>✓ Step 3 of 4 done · 9/9 filled</b>, <b>✓ Completed · check and submit yourself</b>), amber when it needs you (<b>! 2 of 9 not filled · fix the red rows, then Fill form</b>), grey after <b>■ Stopped</b>. It counts the rows in the table, and always belongs to the step on screen: after the page's own Next or Back it switches to the new step's message.</li>
+    <li><b>Next step →</b> appears in the sign when a step is filled and the form has another step. One click presses the page's Next for you (never Submit) and scans the new step.</li>
+    <li><b>Multi-step forms</b> (step 1, 2, 3…): AutoFill shows the step you are on in a bar at the top of its window (e.g. <b>Step 1 of 3</b>) and scans only that step. The bar follows you to every step, also steps with only uploads or a review. If it does not show on a website, use <b>Settings → Help with a website → Copy page details</b> and send the copied report to the developer. Fill it, click <b>Next</b> on the website, then click <b>Fill form</b> again: AutoFill notices the new step and scans it by itself, keeping the same person as step 1 (same name, phone, email…).</li>
+    <li><b>Page not connected (red)?</b> Click the AutoFill icon in the browser toolbar on that page once; AutoFill connects and, if the table is empty, scans by itself. Chrome pages, the Web Store and PDFs can never be used.</li>
+    <li><b>Page changed</b> (new step, pop-up opened, fields added)? AutoFill scans again by itself, usually in well under a second, including pop-ups you open yourself. <b>↻ Refresh</b> in the header still reads the page on demand.</li>
+    <li><b>A tick or choice loads data from the site</b> (a Loading… / កំពុងដំណើរការ... box)? AutoFill waits until loading ends, then fills the next field and any fields that appeared. Values the site filled in by itself (for example from your account) are kept, and the test photo follows that gender. If it differs from the test person, AutoFill refills the names and photo once so name, gender and photo match.</li>
+    <li><b>After an AutoFill update</b>, reload it in <code>chrome://extensions</code> and reopen its window.</li>
+    <li>Keep <b>Auto</b> for forms that have both a Khmer name field and a Latin name field. Both get the same person.</li>
+    <li>To replace a value that is already on the page, change its row from <b>— Skip —</b> to the right type.</li>
+    <li>If an address dropdown stays empty, check the level above it first (for example, the province), pick it on the page, then scan again.</li>
+    <li>If a dropdown keeps failing, click <b>Copy details</b> on the warning and send the details to the developer so it can be fixed.</li>
+    <li>If a field is always detected wrongly in your system, its label can be added to <code>gen.js</code> (see <a href="#en-custom">Customize</a>).</li>
+  </ul>
+</section>
+
+<section id="en-limits">
+  <h2>Limitations</h2>
+  <div class="warn"><ul>
+    <li>AutoFill works on most websites, but some unusual custom dropdowns or date pickers may not fill. They are outlined in red; pick the value yourself.</li>
+    <li>Forms inside an embedded frame from another website (for example, some payment forms) cannot be reached.</li>
+    <li>Browsers block extensions on <code>chrome://</code> pages, the Web Store and PDFs.</li>
+    <li>CAPTCHAs, one-time codes and bank card numbers are never filled.</li>
+    <li>Sites that check uploaded photos (face detection, minimum size) may reject the test photo.</li>
+    <li>A field counts as required only when the site marks it (a *, a “required” setting or a common “required” style).</li>
+    <li>Dropdowns and date pickers built inside web components are not supported yet. A button with an unusual caption (such as “Click here”) that shows the form is not clicked automatically: click it yourself.</li>
+  </ul></div>
+</section>
+
+<section id="en-custom">
+  <h2>Customize</h2>
+  <p>The local test data lives in <code>gen.js</code>.</p>
+  <ul>
+    <li><b>Names:</b> edit <code>FIRST</code> (Latin, Khmer, gender: 0 = male, 1 = female) and <code>LAST</code>. Use only names clearly used for one gender.</li>
+    <li><b>Addresses:</b> real places of Cambodia come from <code>places.js</code> (every province, district and commune, with real villages). Rebuild it with <code>tools/build-places.cjs</code>; do not edit it by hand.</li>
+    <li><b>Field detection:</b> add a label to the matching pattern in <code>RULES</code>, for example <code>civil.?id</code> in the <code>nid</code> rule.</li>
+    <li><b>Interface text:</b> edit <code>i18n.js</code>.</li>
+  </ul>
+  <p>After editing, reload the extension in <code>chrome://extensions</code>.</p>
+</section>
+
+<section id="en-privacy">
+  <h2>Privacy &amp; permissions</h2>
+  <ul>
+    <li><code>activeTab</code> and <code>scripting</code> let AutoFill read and fill the form only on the tab where you opened it.</li>
+    <li><code>storage</code> keeps settings, API keys and recent values in this browser. AutoFill can restore review values when you reopen the same form at the same URL. Drafts exclude password and file fields. Private-window drafts last for the browser session.</li>
+    <li><b>Website access</b> is optional and asked only when ↻ moves AutoFill to a tab it cannot reach yet. It lets ↻ follow you to any tab. AutoFill still only touches a page when you scan or fill it. Remove it any time in the browser's extension details (Site access).</li>
+    <li>The Google API permission is used only for optional <a href="#en-ai">Gemini</a> requests.</li>
+    <li>For <b>testing only</b>. All generated data is fake.</li>
+  </ul>
+</section>
+
+</div>
+
+<!-- ============================ ខ្មែរ ============================ -->
+<div class="wrap" data-lang="kh">
+
+<section>
+  <h2>តើ AutoFill ជាអ្វី?</h2>
+  <p>AutoFill បំពេញទម្រង់បែបបទលើគេហទំព័រ ដោយទិន្នន័យសាកល្បងជាភាសាខ្មែរ និងអង់គ្លេស ដែល<b>មិនពិត ប៉ុន្តែមើលទៅដូចពិត</b>៖ ឈ្មោះ ភេទ កាលបរិច្ឆេទ លេខអត្តសញ្ញាណប័ណ្ណ លេខទូរស័ព្ទ អាសយដ្ឋាន បញ្ជីជម្រើស និងរូបថត ឬ PDF សាកល្បង
+  បើក AutoFill ដើម្បីពិនិត្យតម្លៃមុនចុច <b>បំពេញ</b> ឬប្រើគ្រាប់ចុចផ្លូវកាត់ដើម្បីបំពេញភ្លាមៗ អ្នកជាអ្នកចុចដាក់ស្នើទម្រង់បែបបទដោយខ្លួនឯង</p>
+</section>
+
+<section id="kh-install">
+  <h2>ការដំឡើង</h2>
+  <ol class="steps">
+    <li>បើក <code>chrome://extensions</code> (ឬ <code>edge://extensions</code>, <code>brave://extensions</code>)</li>
+    <li>បើក <b>Developer mode</b> (ប៊ូតុងនៅជ្រុងខាងលើស្តាំ)</li>
+    <li>ចុច <b>Load unpacked</b> រួចជ្រើសថតដែលមានឯកសារ <code>manifest.json</code></li>
+    <li>ចុចរូបបំណែកល្បែងផ្គុំ (puzzle) នៅលើរបារឧបករណ៍ រួច<b>ខ្ទាស់ (pin)</b> AutoFill ទុក</li>
+  </ol>
+  <div class="tip">ក្រោយពេលធ្វើបច្ចុប្បន្នភាព ចុចប៊ូតុង ↻ លើកាត AutoFill បិទផ្ទាំង AutoFill ដែលកំពុងបើក រួចបើកវាវិញលើទំព័រទម្រង់បែបបទ ហើយស្កេនម្តងទៀត លេខកំណែបង្ហាញនៅរបារខាងក្រោម ជាប់នឹង <b>ការណែនាំ</b></div>
+</section>
+
+<section id="kh-start">
+  <h2>របៀបប្រើប្រាស់</h2>
+  <p>ពេលបើក AutoFill លើកដំបូង អ្នកនឹងឃើញជំហានទាំងនេះក្នុងប្រអប់ស្វាគមន៍ បើអ្នកចង់ប្រើ <a href="#kh-ai">Gemini AI</a> សូមចុច <b>ភ្ជាប់ជាមួយ AI</b> រួចបញ្ចូល API key របស់អ្នក</p>
+  <ol class="steps">
+    <li>បើកទំព័រដែលមានទម្រង់បែបបទដែលអ្នកចង់សាកល្បង រួចចុចរូប AutoFill ផ្ទាំង AutoFill បើកនៅកណ្តាលទំព័រ ក្នុងទំហំដែលអ្នកបានកំណត់ចុងក្រោយ ចុចរូបនោះម្តងទៀតលើផ្ទាំងដដែល ដើម្បីបង្ហាញផ្ទាំង AutoFill វិញ <b>ផ្ទាំង ឬគេហទំព័រផ្សេង?</b> មិនចាំបាច់បិទ AutoFill ទេ៖ ចុចរូប AutoFill លើផ្ទាំងនោះ ឬប្តូរទៅផ្ទាំងនោះ រួចចុច ↻ ក្នុង AutoFill ផ្ទាំង AutoFill ដដែលនឹងផ្លាស់ទៅទីនោះ ហើយស្កេនទំព័រថ្មី លើកដំបូង កម្មវិធីរុករកសួរថា AutoFill អាចធ្វើការលើគេហទំព័របានឬទេ៖ ចុច <b>Allow</b> តែម្តង (ឬប្រើរូប AutoFill លើផ្ទាំងនោះ) នៅខាងលើ <b>បានភ្ជាប់ទំព័រ</b> ពណ៌បៃតង មានន័យថា AutoFill អាចប្រើគេហទំព័របាន ហើយ <b>មិនទាន់ភ្ជាប់ទំព័រ</b> ពណ៌ក្រហម មានន័យថាមិនអាច នេះអំពីទំព័រ មិនមែន Gemini AI ទេ (មើល <a href="#kh-tips">គន្លឹះ</a>)</li>
+    <li>ចុចជម្រើសភាសាបច្ចុប្បន្ននៅលើរបារឧបករណ៍ រួចជ្រើស <b>ស្វ័យប្រវត្តិ</b> (AutoFill ជ្រើសភាសាតាមតម្រូវការរបស់ប្រអប់នីមួយៗ) <b>ក ខ្មែរ</b> (អក្សរខ្មែរ) ឬ <b>EN អង់គ្លេស</b> (អក្សរឡាតាំង) ប្រអប់បង្ហាញជម្រើសរបស់អ្នក</li>
+    <li>ចុច <b>ស្កេនទំព័រនេះ</b> ប្រអប់ទាំងអស់ដែល AutoFill រកឃើញ នឹងបង្ហាញក្នុងតារាង ជាមួយតម្លៃដែលបានស្នើ</li>
+    <li>ពិនិត្យតារាង កែតម្លៃ ឬប្រភេទប្រអប់ បើចាំបាច់ (មើល <a href="#kh-table">តារាងពិនិត្យ</a>)</li>
+    <li>ជ្រើស <b>ទាំងអស់</b> ឬ <b>ចាំបាច់ *</b> នៅក្បែរប៊ូតុងបំពេញ រួចចុច <b>បំពេញ</b></li>
+    <li>ពិនិត្យទម្រង់បែបបទនៅលើទំព័រ រួចដាក់ស្នើដោយខ្លួនឯង ប្រអប់ដែលមិនអាចបំពេញបាន នឹងត្រូវគូស<b style="color:#dc2626">ពណ៌ក្រហម</b>នៅលើទំព័រ ហើយបង្ហាញជា<b style="color:#dc2626">ជួរក្រហម</b>ក្នុងតារាង តារាងរំកិលទៅជួរក្រហមដំបូង</li>
+  </ol>
+  <div class="tip"><b>ភាសាផ្ទាំង និងរចនាប័ទ្ម៖</b> ប៊ូតុងនៅខាងលើផ្ទាំង AutoFill ប្តូរភាសាផ្ទាំងរវាង <b>ខ្មែរ</b> និង <b>EN</b> ហើយប្តូររវាងរចនាប័ទ្មភ្លឺ និងងងឹត AutoFill ចាប់ផ្តើមជាភាសាខ្មែរ និងរចនាប័ទ្មភ្លឺ ភាសាផ្ទាំងមិនប្តូរភាសាសម្រាប់បំពេញទេ</div>
+  <h3>ក្បាលផ្ទាំង និងស្ថានភាព</h3>
+  <table>
+    <tr><th>អ្វីដែលអ្នកឃើញ</th><th>អត្ថន័យ</th></tr>
+    <tr><td><b style="color:#16a34a">●</b> បានភ្ជាប់ទំព័រ / <b style="color:#dc2626">●</b> មិនទាន់ភ្ជាប់ទំព័រ</td><td>AutoFill អាចចូលគេហទំព័របានឬអត់ ពេលនេះ (មិនមែនអំពី Gemini AI ទេ) (ពិនិត្យរៀងរាល់ ១ វិនាទី) ពេលវាពណ៌ក្រហម ចុចលើវា ដើម្បីមើលអ្វីដែលត្រូវធ្វើ ការចុចក៏សាកល្បងម្តងទៀតដែរ</td></tr>
+    <tr><td>↻ ផ្ទុកឡើងវិញ (នៅក្បាលផ្ទាំង)</td><td>អានទំព័រម្តងទៀត ហើយបង្កើតតារាងថ្មី ក្នុងផ្ទាំងដដែល ឧទាហរណ៍ក្រោយពេលទំព័រប្តូរ តម្លៃដែលអ្នកបានកែសម្រាប់ទម្រង់បែបបទដដែល ត្រូវបានរក្សាទុក គេហទំព័រខ្លួនឯងមិនត្រូវបានផ្ទុកឡើងវិញទេ បើក្បាលផ្ទាំងបង្ហាញ <b>មិនទាន់ភ្ជាប់ទំព័រ</b> (ឧ. ក្រោយផ្ទុកកម្មវិធីបន្ថែមឡើងវិញ) ↻ នឹងសុំ Chrome ម្តងដើម្បីចូលគេហទំព័រនោះ ហើយភ្ជាប់វិញ សូមចុច <b>Allow</b></td></tr>
+    <tr><td>របារជំហាន</td><td>សម្រាប់ទម្រង់បែបបទច្រើនជំហាន៖ <b>ជំហានទី 2 នៃ 4 · ឈ្មោះជំហាន</b> មានចំណុចមួយសម្រាប់ជំហាននីមួយៗ</td></tr>
+    <tr><td>Gemini AI / AI បិទ / មិនទាន់ភ្ជាប់ជាមួយ AI</td><td>នៅជាប់ប្រអប់ជ្រើសភាសា ជាមួយចំនួនប្រអប់៖ អ្នកណាបង្កើតទិន្នន័យថ្មី <b>Gemini AI</b> ពេល Gemini បើក បើមិនដូច្នោះទេ AutoFill បង្កើតទិន្នន័យដោយខ្លួនឯង (“ទិន្នន័យក្នុងម៉ាស៊ីន”) ចុចស្លាកស្ថានភាពនេះ ដើម្បីបើកផ្នែក API key ក្នុងការកំណត់</td></tr>
+  </table>
+  <h3>ប៊ូតុង</h3>
+  <table>
+    <tr><th>ប៊ូតុង</th><th>វាធ្វើអ្វី</th></tr>
+    <tr><td>ស្កេនទំព័រនេះ</td><td>រកប្រអប់នៅលើទំព័រ ហើយស្នើតម្លៃសម្រាប់ប្រអប់នីមួយៗ</td></tr>
+    <tr><td>ទាំងអស់ / ចាំបាច់ *</td><td><b>ទាំងអស់</b> បំពេញគ្រប់ប្រអប់ទទេ <b>ចាំបាច់ *</b> បំពេញតែប្រអប់ដែលមានសញ្ញា * ពណ៌ក្រហម ជួរដែលនឹងត្រូវរំលងបង្ហាញស្រអាប់ AutoFill ចងចាំជម្រើសរបស់អ្នក</td></tr>
+    <tr><td>ទិន្នន័យថ្មី</td><td>បង្កើតទិន្នន័យរបស់បុគ្គលសាកល្បងម្នាក់ទៀត និងតម្លៃថ្មីសម្រាប់គ្រប់ជួរ រួមទាំងប្រអប់ដែលមានតម្លៃនៅលើទំព័ររួចហើយ (ត្រូវជំនួសពេលអ្នកចុច បំពេញ) សារប្រាប់ចំនួនប្រអប់ដែលទទួលទិន្នន័យថ្មី ពេល Gemini បើក វាមានឈ្មោះ <b>ទិន្នន័យ AI ថ្មី</b></td></tr>
+    <tr><td>បំពេញ</td><td>សរសេរតម្លៃពីតារាង ចូលទៅក្នុងទំព័រ</td></tr>
+    <tr><td style="color:#dc2626">សម្អាត</td><td>ប៊ូតុងនេះអាចប្រើបាននៅពេលមានតម្លៃដែលអាចលុបបាន បើមានផ្ទាំងលេចឡើង វាសម្អាតតែក្នុងផ្ទាំងនោះ បន្ទាប់ពីអ្នកបញ្ជាក់ ឯកសារភ្ជាប់ត្រូវបានរក្សាទុក</td></tr>
+  </table>
+  <p>AutoFill ចងចាំតម្លៃផ្សេងគ្នារហូតដល់ ១,០០០ តម្លៃ សម្រាប់ប្រភេទប្រអប់ដែលតាមដាននីមួយៗ ដូចជា ឈ្មោះពេញ អ៊ីមែល លេខទូរស័ព្ទ និងលេខអត្តសញ្ញាណ។ ប្រវត្តិនេះរួមបញ្ចូលទិន្នន័យដែលបង្កើតក្នុងម៉ាស៊ីន និងដោយ Gemini ទោះបីអ្នកមិនទាន់ចុចបំពេញក៏ដោយ។ បើ Gemini ផ្ដល់តម្លៃស្ទួន AutoFill ប្រើទិន្នន័យដែលបង្កើតក្នុងម៉ាស៊ីន។ ប្រអប់ជម្រើស និងប្រអប់ដែលមានតម្លៃកំណត់អាចមានតម្លៃស្ទួនមុននេះ។</p>
+  <h3>ផ្លូវកាត់ក្តារចុច</h3>
+  <table>
+    <tr><th>ផ្លូវកាត់</th><th>សកម្មភាព</th></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd></td><td>បំពេញរហ័សគ្រប់ប្រអប់ទទេជាភាសាខ្មែរ ដោយមិនបង្ហាញតារាងពិនិត្យ</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>បំពេញរហ័សគ្រប់ប្រអប់ទទេជាភាសាអង់គ្លេស ដោយមិនបង្ហាញតារាងពិនិត្យ</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>នៅក្នុងផ្ទាំង AutoFill៖ បំពេញទម្រង់បែបបទ</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>នៅក្នុងផ្ទាំង AutoFill៖ ស្កេនទំព័រនេះ</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>បិទការកំណត់</td></tr>
+  </table>
+  <p class="note">ប្រអប់ដែលស្លាកប្រាប់ថាត្រូវការខ្មែរ ឬឡាតាំង នៅតែទទួលភាសានោះ បើទំព័រមិនអាចបំពេញបាន រូប AutoFill នឹងបង្ហាញសញ្ញា “!” ពណ៌ទឹកក្រូចពីរបីវិនាទី អ្នកអាចប្តូរគ្រាប់ចុចនៅក្នុងការកំណត់ផ្លូវកាត់ extension របស់កម្មវិធីរុករក</p>
+</section>
+
+<section id="kh-table">
+  <h2>តារាងពិនិត្យ</h2>
+  <p>បើទំព័រទំនាក់ទំនង ទំព័រចុះឈ្មោះ ឬទំព័រស្ទង់មតិមានទម្រង់ច្រើន សូមចុចប្រអប់មួយក្នុងទម្រង់ដែលអ្នកចង់បំពេញ រួចស្កេន AutoFill ស្គាល់ប្រអប់តាមស្លាក និងព័ត៌មាន autocomplete ក្នុង HTML សម្រាប់ទម្រង់ដែលមានច្រើនជំហាន វាអាចអានជំហានបច្ចុប្បន្នពីបញ្ជីបង្ហាញវឌ្ឍនភាព</p>
+  <ul>
+    <li><b>ប្រអប់</b> បង្ហាញឈ្មោះប្រអប់ សញ្ញា <b style="color:#dc2626">*</b> ពណ៌ក្រហម មានន័យថាចាំបាច់ ដាក់ព្រួញកណ្ដុរលើជួរណាមួយ ដើម្បីមើលប្រអប់នោះនៅលើទំព័រ</li>
+    <li><b>ប្រភេទ</b> គឺជាអ្វីដែល AutoFill គិតថាប្រអប់នោះជា (ឈ្មោះពេញ ភេទ កាលបរិច្ឆេទ…) បើខុស សូមប្តូរវា ហើយតម្លៃនឹងប្តូរតាម</li>
+    <li><b>តម្លៃ</b> គឺជាអ្វីដែលនឹងត្រូវបំពេញ អ្នកអាចវាយកែ ឬជ្រើសជម្រើសផ្សេង</li>
+    <li>សូមពិនិត្យប្រភេទ និងតម្លៃក្នុង<span class="purple"><b>ជួរពណ៌ស្វាយ</b></span> មុនពេលបំពេញ</li>
+    <li><b style="color:#dc2626">ជួរក្រហម</b> គឺជាប្រអប់ដែលមិនអាចបំពេញបាន ឬគេហទំព័រមិនទទួលតម្លៃរបស់វា ដាក់ព្រួញកណ្ដុរលើជួរ ដើម្បីមើលអ្វីដែលត្រូវធ្វើ កែនៅលើទំព័រ ឬប្តូរតម្លៃ រួចចុច <b>បំពេញ</b> ម្តងទៀត</li>
+    <li>ជួរដែលបង្ហាញ <b>— រំលង —</b> មានតម្លៃរួចហើយនៅលើទំព័រ ដូច្នេះ AutoFill មិនប៉ះពាល់វាទេ</li>
+    <li>បញ្ជីទទេដែលមានប៊ូតុង <b>បន្ថែម…</b> (ឧ. បន្ថែមសត្វព្រៃ)៖ ទាំងរបៀប <b>ម្តងមួយជំហាន</b> និង <b>គ្រប់ជំហាន</b> AutoFill ចុចប៊ូតុងនោះ បំពេញទម្រង់ដែលបង្ហាញ (ប្រអប់លោតឡើង ឬនៅលើទំព័រ) រក្សាទុក ហើយពិនិត្យថាមានមួយជួរ ពេលប្រអប់លោតឡើងបើក ឬបិទ (ទោះអ្នកបើកដោយខ្លួនឯង) AutoFill ស្កេនឡើងវិញដោយស្វ័យប្រវត្តិ បើបញ្ជីមានទិន្នន័យរួច វានឹងរំលង</li>
+    <li>ស្លាក <b>KH</b> / <b>EN</b> បង្ហាញភាសាសម្រាប់បំពេញរបស់ប្រអប់ ចុចវា ដើម្បីប្តូរភាសាសម្រាប់តែប្រអប់នោះ</li>
+    <li>សម្រាប់បញ្ជីជម្រើសពិសេស ចុច <b>ទាញជម្រើស</b> ដើម្បីអានជម្រើសពិតរបស់វា ហើយជ្រើសមួយ <b>ក្រោយ …</b> មានន័យថាជម្រើសនឹងលេចឡើងតែក្រោយពេលជ្រើសប្រអប់ខាងលើរួច (ឧទាហរណ៍ ស្រុក/ខណ្ឌ ក្រោយខេត្ត/រាជធានី) AutoFill បំពេញប្រអប់ទាំងនោះតាមលំដាប់</li>
+    <li>នៅពេល<b>បង្អួចតូចចង្អៀត</b> ប្រអប់នីមួយៗបង្ហាញជាកាត ដែលមានឈ្មោះនៅខាងលើ ហើយប្រភេទ និងតម្លៃនៅខាងក្រោម ប្រសិនបើឈ្មោះជំហាន ឬសារស្ថានភាពបង្ហាញមិនពេញ សូមពង្រីកបង្អួចដើម្បីអានបន្ថែម</li>
+    <li>ក្នុងរបៀប <b>ម្តងមួយជំហាន</b> និង <b>គ្រប់ជំហាន</b> AutoFill ជ្រើសតម្លៃពីបញ្ជីភ្លាមៗនៅពេលជម្រើសរួចរាល់ ទោះបីផ្ទាំងពិនិត្យនៅខាងមុខក៏ដោយ ឧទាហរណ៍ ក្រោយពេលជ្រើសខេត្ត AutoFill រង់ចាំឱ្យបញ្ជីស្រុករបស់ខេត្តនោះបង្ហាញសិន</li>
+    <li>រូបថតសាកល្បងតែងតែត្រូវនឹងឈ្មោះ និងភេទរបស់អ្នកស្នើសុំដោយស្វ័យប្រវត្តិ ក្នុងរបៀបបំពេញទាំងពីរ និងការបំពេញតាមផ្លូវកាត់ក្តារចុច ដើម្បីប្រើរូបផ្សេងសម្រាប់ប្រអប់មួយ ជ្រើស <b>រូបថតសាកល្បង · ស្រី</b> ឬ <b>រូបថតសាកល្បង · ប្រុស</b> នៅជួររបស់វា AutoFill ប្រើភេទអ្នកស្នើសុំដែលមានក្នុងទម្រង់ រួមទាំងភេទដែលបានពិនិត្យនៅជំហានមុន បើគ្មានព័ត៌មានភេទ វាប្រើភេទក្នុងប្រវត្តិរូបសាកល្បងដែលបានបង្កើត</li>
+    <li>ដើម្បីប្តូររូបថតដែលមានស្រាប់ សូមប្តូរពី <b>រក្សារូបថតបច្ចុប្បន្ន</b> ទៅរូបថតសាកល្បងដែលចង់បាននៅក្នុងជួររូបថត រួចចុចបំពេញ ជ្រើស <b>ទាំងអស់</b> បើរូបថតជាប្រអប់មិនចាំបាច់ រូបថតសាកល្បងទាំងពីរមានផ្ទៃខាងក្រោយពណ៌ស និងស្លាក “TEST” សម្រាប់ប្រអប់ឯកសារ <b>PDF សាកល្បង</b> ភ្ជាប់ឯកសារមួយទំព័រ</li>
+    <li>ពេលស្កេន ប៊ូតុងបញ្ចូលរូបថតដែល AutoFill ស្គាល់នឹងមានជួររូបថតក្នុងតារាង ទោះបីគេហទំព័របង្កើតប្រអប់ជ្រើសឯកសារនៅពេលចុចប៊ូតុងក៏ដោយ បើបាត់ជួររូបថត សូមចូល <b>ការកំណត់ → ជំនួយសម្រាប់គេហទំព័រ → ចម្លងព័ត៌មានទំព័រ</b> បើគេហទំព័រស្នើឱ្យកាត់ ឬបញ្ជាក់រូបថត សូមបញ្ចប់នៅទីនោះ រួចស្កេនម្តងទៀត</li>
+  </ul>
+</section>
+
+<section id="kh-ai">
+  <h2>Gemini AI (ជាជម្រើស)</h2>
+  <p><b>ណែនាំ៖</b> ប្រសិនបើអ្នកចង់ប្រើ Gemini ដើម្បីបង្កើតទិន្នន័យសាកល្បង សូមបន្ថែម API key ក្នុងការកំណត់ បើអ្នកមិនទាន់ភ្ជាប់ជាមួយ Gemini ទេ AutoFill នឹងរំលឹកអ្នកក្រោយពេលបំពេញទម្រង់ពីរបីដង</p>
+  <p>AutoFill បង្កើតទិន្នន័យសាកល្បងដោយខ្លួនឯង ដោយមិនត្រូវការអ៊ីនធឺណិត បើអ្នកចង់ Google Gemini អាចបង្កើតទិន្នន័យជំនួសបាន</p>
+  <ol class="steps">
+    <li>យក API key ពី <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a></li>
+    <li>នៅក្នុង AutoFill បើក <b>ការកំណត់</b> (រូបស្ពឺ) បិទភ្ជាប់ API key របស់អ្នក ហើយជ្រើសម៉ូដែល ចុច <b>សាកល្បង</b> បើក <b>ប្រើ Gemini សម្រាប់ទិន្នន័យថ្មី</b> រួចចុច <b>រក្សាទុក</b></li>
+    <li>ប្រើ <b>បន្ថែម API key</b> ដើម្បីបញ្ចូល API key រហូតដល់ ១០ បើ API key មួយមិនដំណើរការ API key បន្ទាប់នឹងត្រូវប្រើ</li>
+    <li>មាន API key ច្រើន? ចុច <b>នាំចូល</b> ដើម្បីអាន API key ពីឯកសារ .txt ឬ .json (API key មួយក្នុងមួយបន្ទាត់) ឬបិទភ្ជាប់ API key ច្រើនក្នុងប្រអប់តែមួយ <b>នាំចេញ</b> រក្សាទុក API key របស់អ្នកទៅក្នុងឯកសារ សូមរក្សាឯកសារនោះជាការសម្ងាត់</li>
+    <li>ស្កេន ឬចុច <b>ទិន្នន័យ AI ថ្មី</b> បើ Gemini មានបញ្ហា AutoFill នឹងបង្ហាញទិន្នន័យរបស់វាជំនួស</li>
+  </ol>
+  <div class="warn"><ul>
+    <li>Gemini នឹងឃើញឈ្មោះប្រអប់ ចំណងជើងផ្នែក អក្សរគំរូក្នុងប្រអប់ ចំណងជើងទំព័រ និងឈ្មោះជំហាន ជម្រើស និងតម្លៃសាកល្បងដែលបានប្រើថ្មីៗ វាប្រើ API key របស់អ្នក និងសារកំហុសរបស់គេហទំព័រ ពេលតម្លៃត្រូវបានបដិសេធ</li>
+    <li>តម្លៃនីមួយៗតាមឈ្មោះប្រអប់របស់វា៖ លេខបង្កាន់ដៃទទួលលេខបង្កាន់ដៃ “ចេញដោយ” ទទួលឈ្មោះស្ថាប័ន ហើយអក្សរគំរូក្នុងប្រអប់កំណត់លំនាំ ដំណើរការលើគ្រប់គេហទំព័រ</li>
+    <li>API key របស់អ្នកត្រូវបានរក្សាទុកតែនៅក្នុងកម្មវិធីរុករកនេះប៉ុណ្ណោះ</li>
+  </ul></div>
+  <h3>ការកំណត់</h3>
+  <table>
+    <tr><th>ប៊ូតុង</th><th>វាធ្វើអ្វី</th></tr>
+    <tr><td>តម្លៃដែលបានប្រើ → សម្អាត</td><td>AutoFill បំភ្លេចតម្លៃដែលបានប្រើរួច ដូច្នេះវាអាចលេចឡើងម្តងទៀត</td></tr>
+    <tr><td style="color:#dc2626">កំណត់ឡើងវិញ → កំណត់ឡើងវិញទាំងអស់</td><td>លុប API key ការកំណត់ និងប្រវត្តិ មិនអាចយកមកវិញបានទេ</td></tr>
+  </table>
+</section>
+
+<section id="kh-features">
+  <h2>មុខងារ</h2>
+  <div class="grid">
+    <div class="card"><b>ពិនិត្យមុនបំពេញ</b>មើល និងកែគ្រប់តម្លៃជាមុនសិន AutoFill មិនដែលដាក់ស្នើជំនួសអ្នកទេ</div>
+    <div class="card"><b>មនុស្សតែម្នាក់ដដែល</b>ឈ្មោះត្រូវនឹងភេទ ងារ អ៊ីមែល និងអាយុ ឈ្មោះឪពុក ម្តាយ និងប្តីប្រពន្ធ សមហេតុផល</div>
+    <div class="card"><b>អាសយដ្ឋានពិតនៅកម្ពុជា</b>ខេត្ត ស្រុក/ខណ្ឌ ឃុំ/សង្កាត់ទាំងអស់នៃប្រទេសកម្ពុជា និងភូមិពិត គ្រប់ផ្នែកតែងតែត្រូវគ្នា ទាំងភាសាខ្មែរ និងអង់គ្លេស</div>
+    <div class="card"><b>ទម្រង់បែបបទរដ្ឋ</b>ក្រសួង នាយកដ្ឋាន អង្គភាពចេញ ប្រភេទយានយន្ត ផ្លាកលេខ ប័ណ្ណកម្មសិទ្ធិ ក្បាលដី ផ្ទៃដី អត្តលេខមន្ត្រី សៀវភៅគ្រួសារ និងលេខសំបុត្រកំណើត ទទួលបានតម្លៃត្រឹមត្រូវ ឧទាហរណ៍ក្នុងប្រអប់ ដូចជា REC-2023-0001 កំណត់ទម្រង់</div>
+    <div class="card"><b>ដោះស្រាយបញ្ហាដោយខ្លួនឯង</b>បើគេហទំព័របដិសេធតម្លៃ ប្រអប់នោះទទួលបានតម្លៃថ្មី ហើយត្រូវបំពេញម្តងទៀត ពេលបើក Gemini AutoFill បង្ហាញសារកំហុសរបស់គេហទំព័រដល់ Gemini ដើម្បីរកតម្លៃដែលគេហទំព័រទទួលយក ក្នុង «គ្រប់ជំហាន» ប្រអប់ចាំបាច់ដែលនៅទទេ ឬមិនត្រឹមត្រូវ ត្រូវបំពេញឡើងវិញម្តងមុនចុចបន្ទាប់ ហើយផ្ទាំងលោត «រក្សាទុកដោយជោគជ័យ» ដែលមានតែប៊ូតុងយល់ព្រម ត្រូវបានបិទ សារកំហុស សំណួរ និងការយល់ព្រម តែងតែទុកឲ្យអ្នកសម្រេច</div>
+    <div class="card"><b>កាលបរិច្ឆេទសមហេតុផល</b>ថ្ងៃកំណើតសម្រាប់ប្រអប់កំណើត ថ្ងៃអនាគតសម្រាប់ថ្ងៃផុតកំណត់ ថ្ងៃថ្មីៗសម្រាប់ថ្ងៃចេញ និងថ្ងៃដាក់ពាក្យ</div>
+    <div class="card"><b>ទាំងអស់ ឬចាំបាច់</b>បំពេញគ្រប់ប្រអប់ ឬតែប្រអប់ដែលមានសញ្ញា *</div>
+    <div class="card"><b>ឯកសារភ្ជាប់សាកល្បង</b>ភ្ជាប់រូបថត ឬ PDF សាកល្បង ទៅប្រអប់ផ្ទុកឯកសារ</div>
+    <div class="card"><b>ស្គាល់ប្រអប់ដោយឆ្លាតវៃ</b>អានស្លាកជាខ្មែរ និងអង់គ្លេស ឈ្មោះប្រអប់ និងច្បាប់របស់វា</div>
+    <div class="card"><b>ប្រើបាននៅលើគ្រប់គេហទំព័រ</b>ប្រអប់ធម្មតា បញ្ជីជម្រើសពិសេស និងប្រតិទិនលោតឡើង ជាភាសាអង់គ្លេស ឬខ្មែរ</div>
+    <div class="card"><b>ខ្មែរ / អង់គ្លេស ភ្លឺ / ងងឹត</b>ប្តូរផ្ទាំងដោយចុចតែម្តង</div>
+    <div class="card"><b>ស្ថានភាពច្បាស់</b>បានភ្ជាប់ឬអត់ អ្នកនៅជំហានណា AI បើកឬអត់ និងជួរក្រហមសម្រាប់ប្រអប់ដែលបរាជ័យ</div>
+    <div class="card"><b>គ្រប់ទំហំអេក្រង់</b>ផ្ទាំងសមនឹងកុំព្យូទ័រយួរដៃតូច និងកម្មវិធីរុករកពេញអេក្រង់ ចងចាំទំហំរបស់វា ហើយរៀបចំខ្លួនឯងពេលតូចចង្អៀត</div>
+    <div class="card"><b>តាមឈ្មោះប្រអប់</b>លេខទូរស័ព្ទមានបុព្វបទកម្ពុជាពិត លេខអាជ្ញាប័ណ្ណ និងលេខចុះបញ្ជី ហើយតាមគំរូក្នុងប្រអប់ ដូចជា REC-2023-0001</div>
+    <div class="card"><b>សមនឹងប្រធានបទទម្រង់</b>ចំណងជើងទម្រង់ និងក្បាលផ្នែក កំណត់ខ្លឹមសារនៃមូលហេតុ សារ ឬការពិពណ៌នា៖ ការសិក្សាលើទម្រង់អាហារូបករណ៍ ការពិនិត្យសុខភាពលើទម្រង់មន្ទីរពេទ្យ</div>
+    <div class="card"><b>ទម្រង់ក្នុងផ្ទាំងលោត</b>ពេលផ្ទាំង AutoFill បើក អ្នកអាចចុច «បន្ថែម» «បង្កើត» ឬ «+» ឬទុកឱ្យ AutoFill បើកទម្រង់ឱ្យ នៅពេលទម្រង់បង្ហាញ AutoFill បំពេញប្រអប់ទទេ និងរក្សាទិន្នន័យដែលអ្នកបានវាយរួច សូមពិនិត្យទិន្នន័យមុនពេលដាក់ស្នើ</div>
+    <div class="card"><b>ស្កេនដោយខ្លួនឯង</b>បើកលើទម្រង់ ហើយស្កេនភ្លាម ប្រអប់ថ្មី រួមទាំងប្រអប់ផ្ទុកឯកសារ ត្រូវបានបន្ថែមទៅតារាងស្ទើរតែភ្លាមៗ (តិចជាងកន្លះវិនាទី) នៅលើគ្រប់គេហទំព័រ ហើយការកែប្រែរបស់អ្នកនៅដដែល</div>
+    <div class="card"><b>Web component និងរបាររំកិល</b>ប្រអប់នៅក្នុង web component និងរបាររំកិល (slider) ត្រូវបានរកឃើញ និងបំពេញ</div>
+  </div>
+</section>
+
+<section id="kh-fields">
+  <h2>ប្រភេទប្រអប់ដែលស្គាល់</h2>
+  <table>
+    <tr><th>ប្រភេទ</th><th>ស្គាល់ពីស្លាកដូចជា</th><th>ឧទាហរណ៍តម្លៃ</th></tr>
+    <tr><td>ឈ្មោះពេញ</td><td>ឈ្មោះ, គោត្តនាម និងនាម, name, full name</td><td>ទេព វីរៈ · Tep Virak</td></tr>
+    <tr><td>នាមខ្លួន / នាមត្រកូល</td><td>នាមខ្លួន, first · គោត្តនាម, នាមត្រកូល, surname</td><td>វីរៈ · ទេព</td></tr>
+    <tr><td>ឈ្មោះអ្នកផ្សេង</td><td>ឪពុក, ម្តាយ, ប្តី, ប្រពន្ធ, father, mother, spouse</td><td>ឪពុក៖ ទេព ដារ៉ា (នាមត្រកូលដូចគ្នា)</td></tr>
+    <tr><td>ភេទ ងារ</td><td>ភេទ, gender · លោក / លោកស្រី, Mr / Ms</td><td>ត្រូវនឹងឈ្មោះ៖ ប្រុស · Male</td></tr>
+    <tr><td>សាលា / ធនាគារ / មន្ទីរពេទ្យ</td><td>សាលា, សាកលវិទ្យាល័យ, ធនាគារ, មន្ទីរពេទ្យ, គ្លីនិក · school, bank, hospital</td><td>ធនាគារអេស៊ីលីដា · វិទ្យាល័យព្រះស៊ីសុវត្ថិ (មិនមែន “ក្រុមហ៊ុន”)</td></tr>
+    <tr><td>ចំនួន</td><td>ចំនួន…, Number of …, How many …</td><td>លេខចំនួន មិនមែនលេខកូដ</td></tr>
+    <tr><td>ឈ្មោះសត្វ / រុក្ខជាតិ</td><td>ជួរឈ្មោះក្រោមចំណងជើងបញ្ជីសត្វ ឬរុក្ខជាតិ (ឧ. បញ្ជីឧបសម្ព័ន្ធសត្វព្រៃ) · ឈ្មោះវិទ្យាសាស្ត្រ</td><td>ក្រៀល · Sarus crane · Antigone antigone (មួយជួរ មួយប្រភេទ)</td></tr>
+    <tr><td>កូអរដោនេផែនទី</td><td>កូអរដោនេ, រយៈទទឹង, រយៈបណ្តោយ, lat, long, GPS · ប្រអប់ដែលចាក់សោ ដែលមានប៊ូតុង <b>កំណត់តាមផែនទី</b> (AutoFill បើកផែនទី បញ្ចូលចំណុច ឬចុចលើផែនទី រួចបញ្ជាក់)</td><td>11.596493, 104.925474 (ជិតខេត្តរបស់អ្នកស្នើសុំ)</td></tr>
+    <tr><td>កាលបរិច្ឆេទ</td><td>កំណើត, birth · ផុតកំណត់, expiry · ថ្ងៃ, កាលបរិច្ឆេទ, date</td><td>1990-05-07 · ថ្ងៃអនាគត · ថ្ងៃថ្មីៗ</td></tr>
+    <tr><td>ថ្ងៃចេញ</td><td>ថ្ងៃចេញ, issue date</td><td>អត្តសញ្ញាណប័ណ្ណ៖ ក្នុងរយៈពេល ៩ ឆ្នាំចុងក្រោយ</td></tr>
+    <tr><td>អាយុ</td><td>អាយុ, age</td><td>អ្នកដាក់ពាក្យសាកល្បងមានអាយុពី ២០ ដល់ ៥០ ឆ្នាំ នៅថ្ងៃបង្កើតទិន្នន័យ អាយុត្រូវនឹងថ្ងៃកំណើត</td></tr>
+    <tr><td>ទូរស័ព្ទ · អ៊ីមែល</td><td>ទូរស័ព្ទ, phone · អ៊ីមែល, email</td><td>012 345 678 ឬ 097 1234 567 (ប្រវែងត្រូវនឹងបុព្វបទ គ្មានលេខ 0 ខាងមុខពេលមាន +855 ហើយរក្សាចន្លោះតាមគំរូ) · virak.tep24@example.com</td></tr>
+    <tr><td>អត្តសញ្ញាណប័ណ្ណ · លិខិតឆ្លងដែន</td><td>អត្តសញ្ញាណ, national id · លិខិតឆ្លងដែន, passport</td><td>123456789 · N1234567</td></tr>
+    <tr><td>អាជ្ញាប័ណ្ណ / លេខចុះបញ្ជី</td><td>អាជ្ញាប័ណ្ណ, business licence · ចុះបញ្ជី, registration · លិខិតអនុញ្ញាត, permit · ពន្ធ, TIN, VAT</td><td>BL-2024-001234 · 00051234 · PER-2024-0412 · K001-901234567</td></tr>
+    <tr><td>លេខកូដមានគំរូ</td><td>ប្រអប់អត្ថបទដែលមានគំរូក្នុងប្រអប់ ឧ. REC-2023-0001 ឬ “ឧ. ឡានដឹកទំនិញ”</td><td>REC-2025-4821 (រាងដូចគ្នា លេខថ្មី) · ឡានដឹកទំនិញ</td></tr>
+    <tr><td>ខេត្ត → ស្រុក → ឃុំ → ភូមិ</td><td>ខេត្ត, រាជធានី, ស្រុក, ខណ្ឌ, ឃុំ, សង្កាត់, ភូមិ</td><td>ខណ្ឌសែនសុខ · សង្កាត់ភ្នំពេញថ្មី</td></tr>
+    <tr><td>អាសយដ្ឋាន · ផ្លូវ · ផ្ទះលេខ</td><td>អាសយដ្ឋាន, ផ្លូវ, ផ្ទះ, address</td><td>ផ្ទះលេខ៤៤៦ ផ្លូវលេខ៣៨៣ …</td></tr>
+    <tr><td>ក្រុមហ៊ុន · មុខរបរ · សញ្ជាតិ</td><td>ក្រុមហ៊ុន · មុខរបរ, តួនាទី · សញ្ជាតិ</td><td>គ្រូបង្រៀន · ខ្មែរ</td></tr>
+    <tr><td>អត្ថបទវែង</td><td>ពិពណ៌នា, មូលហេតុ, កំណត់សម្គាល់, description</td><td>ប្រយោគគំរូមួយ ឬពីរ</td></tr>
+    <tr><td>ឯកសារភ្ជាប់</td><td>ប្រអប់ផ្ទុកឯកសារ (រូបថត ឯកសារ)</td><td>រូបថតសាកល្បង · PDF សាកល្បង</td></tr>
+    <tr><td>បញ្ជីជម្រើស · ជម្រើសតែមួយ · ប្រអប់ធីក</td><td>បញ្ជីធម្មតា និងពិសេស ក្រុមជម្រើស ប្រអប់ធីក</td><td>ជម្រើសដែលត្រូវគ្នា ប្រអប់ “យល់ព្រម” ត្រូវបានធីក</td></tr>
+  </table>
+</section>
+
+<section id="kh-tips">
+  <h2>គន្លឹះ</h2>
+  <ul>
+    <li>របៀបបំពេញនៅរបារខាងក្រោម ចាប់ផ្តើមដោយ <b>ម្តងមួយជំហាន</b> នៅពេលផ្ទាំងតូច ប៊ូតុងខ្លះនៅរបារខាងក្រោមបង្ហាញជារូបតំណាង សូមដាក់ព្រួញកណ្ដុរលើរូបតំណាងដើម្បីមើលមុខងាររបស់វា ជ្រើស <b>គ្រប់ជំហាន</b> រួចចុច <b>បំពេញគ្រប់ជំហាន</b> ដើម្បីបំពេញមួយជំហានម្តងៗដោយស្វ័យប្រវត្តិ AutoFill ចុចប៊ូតុង បន្ទាប់ ឬ បន្ត ដែលស្គាល់ ហើយឈប់នៅជំហានពិនិត្យ ជំហានពិនិត្យ គឺជំហានដែលមានចំណងជើង ពិនិត្យឡើងវិញ ឬ សេចក្តីសង្ខេប ឬជំហានចុងក្រោយដែលមានប៊ូតុង ដាក់ស្នើ ប៉ុន្តែគ្មាន បន្ទាប់ AutoFill មិនបំពេញជំហាននេះទេ លើកលែងតែធីកសេចក្តីប្រកាសថាព័ត៌មានត្រឹមត្រូវ បើវាផ្អាក សូមពិនិត្យទម្រង់បែបបទ រួចបន្តដោយខ្លួនឯង ឬចាប់ផ្តើមវិញពីជំហាននោះ ចុច <b>បញ្ឈប់</b> ដើម្បីឈប់ភ្លាមៗ</li>
+    <li><b>សញ្ញាស្ថានភាព</b> (ក្នុងរបារជំហាន)៖ ពណ៌ខៀវពេល AutoFill កំពុងធ្វើការ ពណ៌បៃតងពេលរួចរាល់ (<b>✓ ជំហាន 3 នៃ 4 រួចរាល់ · បានបំពេញ 9/9</b>, <b>✓ រួចរាល់ · សូមពិនិត្យ ហើយដាក់ស្នើដោយខ្លួនឯង</b>) ពណ៌លឿងពេលអ្នកត្រូវពិនិត្យទម្រង់ (<b>! បំពេញមិនបាន 2/9 ប្រអប់ · សូមកែជួរពណ៌ក្រហម រួចចុចបំពេញម្តងទៀត</b>) និងពណ៌ប្រផេះក្រោយ <b>■ បានឈប់</b> វារាប់ជួរក្នុងតារាង ហើយតែងតែនិយាយអំពីជំហានដែលកំពុងបង្ហាញ៖ ក្រោយចុចបន្ទាប់ ឬថយក្រោយរបស់ទំព័រ វាប្តូរទៅសាររបស់ជំហានថ្មី</li>
+    <li><b>ជំហានបន្ទាប់ →</b> បង្ហាញក្នុងសញ្ញា ពេលជំហានមួយបានបំពេញ ហើយទម្រង់មានជំហានបន្ទាប់ ចុចម្តង វាចុចប៊ូតុងបន្ទាប់របស់ទំព័រជំនួសអ្នក (មិនដែលចុចដាក់ស្នើ) ហើយស្កេនជំហានថ្មី</li>
+    <li><b>ទម្រង់បែបបទច្រើនជំហាន</b> (ជំហាន ១ ២ ៣…)៖ AutoFill បង្ហាញជំហានដែលអ្នកកំពុងនៅ ក្នុងរបារខាងលើផ្ទាំងរបស់វា (ឧ. <b>ជំហានទី 1 នៃ 3</b>) ហើយស្កេនតែជំហាននោះ របារនេះតាមអ្នកគ្រប់ជំហាន រួមទាំងជំហានដែលមានតែការភ្ជាប់ឯកសារ ឬការពិនិត្យឡើងវិញ បើវាមិនបង្ហាញលើគេហទំព័រណាមួយ សូមប្រើ <b>ការកំណត់ → ជំនួយសម្រាប់គេហទំព័រ → ចម្លងព័ត៌មានទំព័រ</b> ហើយផ្ញើរបាយការណ៍ដែលបានចម្លងទៅអ្នកអភិវឌ្ឍន៍ បំពេញវា ចុច <b>បន្ទាប់</b> នៅលើគេហទំព័រ រួចចុច <b>បំពេញ</b> ម្តងទៀត៖ AutoFill ដឹងថាជាជំហានថ្មី ហើយស្កេនវាដោយខ្លួនឯង ដោយប្រើមនុស្សម្នាក់ដដែលនឹងជំហានទី ១ (ឈ្មោះ ទូរស័ព្ទ អ៊ីមែល… ដូចគ្នា)</li>
+    <li><b>មិនទាន់ភ្ជាប់ទំព័រ (ពណ៌ក្រហម)?</b> ចុចរូបតំណាង AutoFill នៅលើរបារឧបករណ៍កម្មវិធីរុករក នៅលើទំព័រនោះម្តង AutoFill ភ្ជាប់ ហើយបើតារាងទទេ វាស្កេនដោយខ្លួនឯង ទំព័រ Chrome, Web Store និង PDF មិនអាចប្រើបានទេ</li>
+    <li><b>ទំព័របានប្តូរ</b> (ជំហានថ្មី ប្រអប់លោតឡើងបើក ប្រអប់ថ្មី)? ចុច <b>↻ ផ្ទុកឡើងវិញ</b> នៅក្បាលផ្ទាំង ដើម្បីអានវាម្តងទៀត</li>
+    <li><b>ការធីក ឬជម្រើស ទាញទិន្នន័យពីគេហទំព័រ</b> (ប្រអប់ កំពុងដំណើរការ...)? AutoFill រង់ចាំរហូតផ្ទុករួច ទើបបំពេញប្រអប់បន្ទាប់ និងប្រអប់ដែលទើបលេចឡើង តម្លៃដែលគេហទំព័របំពេញដោយខ្លួនឯង (ឧ. ពីគណនីរបស់អ្នក) ត្រូវបានរក្សាទុក ហើយរូបថតសាកល្បងតាមភេទនោះ បើភេទខុសពីមនុស្សសាកល្បង AutoFill បំពេញឈ្មោះ និងរូបថតម្តងទៀត ដើម្បីឱ្យឈ្មោះ ភេទ និងរូបថតត្រូវគ្នា</li>
+    <li><b>ក្រោយពេលធ្វើបច្ចុប្បន្នភាព AutoFill</b> សូមផ្ទុកវាឡើងវិញក្នុង <code>chrome://extensions</code> ហើយបើកផ្ទាំងម្តងទៀត</li>
+    <li>ទុក <b>ស្វ័យប្រវត្តិ</b> សម្រាប់ទម្រង់បែបបទដែលមានប្រអប់ឈ្មោះជាខ្មែរ និងជាឡាតាំង ប្រអប់ទាំងពីរនឹងទទួលមនុស្សម្នាក់ដដែល</li>
+    <li>ដើម្បីជំនួសតម្លៃដែលមាននៅលើទំព័ររួចហើយ សូមប្តូរជួររបស់វាពី <b>— រំលង —</b> ទៅប្រភេទដែលត្រឹមត្រូវ</li>
+    <li>បើបញ្ជីអាសយដ្ឋាននៅតែទទេ សូមពិនិត្យកម្រិតខាងលើជាមុន (ឧទាហរណ៍ ខេត្ត) ជ្រើសវានៅលើទំព័រ រួចស្កេនម្តងទៀត</li>
+    <li>បើបញ្ជីជម្រើសមួយនៅតែបរាជ័យ ចុច <b>ចម្លងព័ត៌មាន</b> លើសារព្រមាន ហើយផ្ញើទៅអ្នកអភិវឌ្ឍន៍ ដើម្បីជួសជុល</li>
+    <li>បើប្រអប់មួយតែងតែត្រូវបានស្គាល់ខុសនៅក្នុងប្រព័ន្ធរបស់អ្នក ស្លាករបស់វាអាចត្រូវបានបន្ថែមក្នុង <code>gen.js</code> (មើល <a href="#kh-custom">ការកែសម្រួល</a>)</li>
+  </ul>
+</section>
+
+<section id="kh-limits">
+  <h2>ដែនកំណត់</h2>
+  <div class="warn"><ul>
+    <li>AutoFill ប្រើបាននៅលើគេហទំព័រភាគច្រើន ប៉ុន្តែបញ្ជីជម្រើស ឬប្រតិទិនពិសេសខ្លះ ប្រហែលជាមិនអាចបំពេញបាន វានឹងត្រូវគូសពណ៌ក្រហម សូមជ្រើសតម្លៃដោយខ្លួនឯង</li>
+    <li>ទម្រង់បែបបទនៅក្នុងស៊ុមដែលមកពីគេហទំព័រផ្សេង (ឧទាហរណ៍ ទម្រង់បែបបទបង់ប្រាក់ខ្លះ) មិនអាចចូលដល់បានទេ</li>
+    <li>កម្មវិធីរុករកហាមឃាត់ extension នៅលើទំព័រ <code>chrome://</code>, Web Store និង PDF</li>
+    <li>CAPTCHA លេខកូដប្រើម្តង (OTP) និងលេខកាតធនាគារ មិនដែលត្រូវបានបំពេញទេ</li>
+    <li>គេហទំព័រដែលពិនិត្យរូបថតដែលបានផ្ទុក (ស្គាល់មុខ ទំហំអប្បបរមា) អាចបដិសេធរូបថតសាកល្បង</li>
+    <li>ប្រអប់ត្រូវបានរាប់ថាចាំបាច់ តែពេលគេហទំព័រសម្គាល់វាប៉ុណ្ណោះ (សញ្ញា * ការកំណត់ “required” ឬរចនាប័ទ្ម “required” ទូទៅ)</li>
+    <li>បញ្ជីជម្រើស និងប្រតិទិនដែលបង្កើតនៅក្នុង web component មិនទាន់គាំទ្រនៅឡើយទេ ប៊ូតុងបើកទម្រង់ដែលមានឈ្មោះចម្លែក (ដូចជា “ចុចទីនេះ”) មិនត្រូវបានចុចដោយស្វ័យប្រវត្តិទេ សូមចុចវាដោយខ្លួនឯង</li>
+  </ul></div>
+</section>
+
+<section id="kh-custom">
+  <h2>ការកែសម្រួល</h2>
+  <p>ទិន្នន័យសាកល្បងក្នុងម៉ាស៊ីន ស្ថិតនៅក្នុង <code>gen.js</code></p>
+  <ul>
+    <li><b>ឈ្មោះ៖</b> កែ <code>FIRST</code> (ឡាតាំង ខ្មែរ ភេទ៖ 0 = ប្រុស 1 = ស្រី) និង <code>LAST</code> ប្រើតែឈ្មោះដែលច្បាស់ថាជាឈ្មោះប្រុស ឬស្រី</li>
+    <li><b>អាសយដ្ឋាន៖</b> ទីកន្លែងពិតនៃប្រទេសកម្ពុជា មកពី <code>places.js</code> (ខេត្ត ស្រុក/ខណ្ឌ ឃុំ/សង្កាត់ទាំងអស់ និងភូមិពិត) បង្កើតវាឡើងវិញដោយ <code>tools/build-places.cjs</code> កុំកែដោយដៃ</li>
+    <li><b>ការស្គាល់ប្រអប់៖</b> បន្ថែមស្លាកទៅក្នុងលំនាំដែលត្រូវគ្នាក្នុង <code>RULES</code> ឧទាហរណ៍ <code>civil.?id</code> ក្នុងច្បាប់ <code>nid</code></li>
+    <li><b>អត្ថបទផ្ទាំង៖</b> កែ <code>i18n.js</code></li>
+  </ul>
+  <p>ក្រោយពេលកែរួច សូមផ្ទុក extension ឡើងវិញនៅ <code>chrome://extensions</code></p>
+</section>
+
+<section id="kh-privacy">
+  <h2>ឯកជនភាព និងការអនុញ្ញាត</h2>
+  <ul>
+    <li><code>activeTab</code> និង <code>scripting</code> អនុញ្ញាតឲ្យ AutoFill អាន និងបំពេញទម្រង់បែបបទ តែនៅលើផ្ទាំងដែលអ្នកបើកវាប៉ុណ្ណោះ</li>
+    <li><code>storage</code> រក្សាទុកការកំណត់ API key និងតម្លៃដែលបានប្រើថ្មីៗក្នុងកម្មវិធីរុករកនេះ AutoFill អាចស្ដារតម្លៃក្នុងតារាងពិនិត្យពេលអ្នកបើកទម្រង់បែបបទដដែលនៅអាសយដ្ឋានដដែល សេចក្ដីព្រាងមិនរក្សាទុកប្រអប់ពាក្យសម្ងាត់ ឬឯកសារភ្ជាប់ទេ សេចក្ដីព្រាងក្នុងផ្ទាំងឯកជនរក្សាទុកតែក្នុងអំឡុងពេលប្រើកម្មវិធីរុករកនោះ</li>
+    <li><b>សិទ្ធិចូលគេហទំព័រ</b> ជាជម្រើស ហើយសួរតែពេល ↻ ផ្លាស់ AutoFill ទៅផ្ទាំងដែលវាមិនទាន់អាចភ្ជាប់បាន វាអនុញ្ញាតឲ្យ ↻ តាមអ្នកទៅគ្រប់ផ្ទាំង AutoFill ប៉ះទំព័រតែពេលអ្នកស្កេន ឬបំពេញប៉ុណ្ណោះ អាចដកសិទ្ធិនេះចេញបានគ្រប់ពេល ក្នុងព័ត៌មានលម្អិតនៃកម្មវិធីបន្ថែម (Site access)</li>
+    <li>ការអនុញ្ញាត Google API ប្រើតែសម្រាប់ <a href="#kh-ai">Gemini</a> ដែលជាជម្រើសប៉ុណ្ណោះ</li>
+    <li>សម្រាប់<b>ការសាកល្បងតែប៉ុណ្ណោះ</b> ទិន្នន័យទាំងអស់ជាទិន្នន័យក្លែងក្លាយ</li>
+  </ul>
+</section>
+
+</div>
+
+<footer>
+  <span data-lang="en">AutoFill · Test data only, never use it for real submissions.</span>
+  <span data-lang="kh">AutoFill · សម្រាប់ទិន្នន័យសាកល្បងតែប៉ុណ្ណោះ កុំប្រើសម្រាប់ការដាក់ស្នើពិត</span>
+</footer>
+<script src="guide.js"></script>
+</body></html>
