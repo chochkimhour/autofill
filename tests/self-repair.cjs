@@ -97,7 +97,7 @@ const PAGES = {
     assert.equal(await ev(local, "document.querySelector('tr.fail .s').textContent"), 'Choose an active project first');
     assert.ok(await ev(local, "runStatus.key === 'stSomeFailed' && runStatus.vars.n === 1 && runStatus.vars.t === 2"));
     await send('Target.closeTarget', { targetId: diagnosis.targetId });
-    await ev(ws, "chrome.storage.local.set({ apiKeys: ['AIzaSyFakeKeyForTests000000000000000000'], useAI: true })");
+    await ev(ws, "chrome.storage.local.set({ apiKeys: ['test-key-placeholder'], useAI: true })");
     await send('Page.navigate', { url: base + '/strict' }, ps);
     await until(() => ev(ps, "location.pathname === '/strict' && document.readyState === 'complete'"), 'strict page');
     const pop2 = await send('Target.createTarget', { url: 'about:blank' }); const ui2 = await att(pop2.targetId);

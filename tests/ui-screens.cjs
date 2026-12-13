@@ -35,7 +35,7 @@ try{
 let ws;const w=await until(async()=>{for(const t of (await send('Target.getTargets')).targetInfos) if(t.type==='service_worker'&&t.url.endsWith('/background.js')){const s=await att(t.targetId);if(await ev(s,"globalThis.chrome?.runtime?.getManifest?.().name")==='AutoFill'){ws=s;return t}}},'worker');
 const pg=await send('Target.createTarget',{url:base});
 const tab=await until(()=>ev(ws,"chrome.tabs.query({}).then(ts=>ts.find(t=>(t.url||t.pendingUrl||'').startsWith('http://127.0.0.1'))?.id)"),'tab');
-await ev(ws,"chrome.storage.local.set({apiKeys:['AIzaSyA1111111111111111111111111111111','AIzaSyB2222222222222222222222222222222','AIzaSyC3333333333333333333333333333333'],useAI:true})");
+await ev(ws,"chrome.storage.local.set({apiKeys:['test-key-placeholder-1','test-key-placeholder-2','test-key-placeholder-3'],useAI:true})");
 const shot=async(name,s,W,H)=>{await send('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false},s);await sleep(500);const bad=await ev(s,CHECK);for(const p of bad)problems.push(name+': '+p);
 const r=await send('Page.captureScreenshot',{format:'png'},s);fs.writeFileSync(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));};
 const reviewUrl = w.url.replace('background.js','popup.html?tab='+tab);
